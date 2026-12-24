@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>離子鍵結實驗室</title>
+  <style>
+    :root {
+      --bg-0: #FDFFE7;
+      --bg-soft: #f7fad8;
+      --panel: rgba(255, 255, 255, 0.88);
+      --card-bg: #ffffff;
+      --border: rgba(30, 41, 59, 0.14);
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --cat-1: #ea580c;
+      --cat-soft: #fff7ed;
+      --cat-border: #fdba74;
+      --cat-glow: rgba(234, 88, 12, 0.25);
+      --an-1: #0284c7;
+      --an-soft: #f0f9ff;
+      --an-border: #7dd3fc;
+      --an-glow: rgba(2, 132, 199, 0.25);
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --err: #e11d48;
+      --err-soft: #fff1f2;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(30, 41, 59, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg-0);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(253, 255, 231, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cat-1), var(--an-1));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+    }
+    .brand h1 { font-size: 1.08rem; letter-spacing: 0.03em; line-height: 1.2; color: #0f172a; }
+    .brand span { display: block; font-size: 0.76rem; color: var(--text-sub); font-weight: 400; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .btn:hover { background: #f8fafc; border-color: rgba(15, 23, 42, 0.28); transform: translateY(-1px); }
+    .btn.active {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+    .btn.warn-btn { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
+    .btn.warn-btn:hover { background: #fef3c7; }
+    .btn.ok-btn { background: linear-gradient(135deg, #059669, #10b981); border-color: transparent; color: #ffffff; font-weight: 700; }
+    .btn.ok-btn:hover { filter: brightness(1.05); }
+    .btn.danger-btn { border-color: #fda4af; background: #fff1f2; color: #be123c; }
+    .btn.danger-btn:hover { background: #ffe4e6; }
+
+    .badge-count {
+      background: #d1fae5;
+      color: #047857;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 315px minmax(360px, 1fr) 315px;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: calc(100vh - 70px);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.75);
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .cat-title { color: #c2410c; }
+    .an-title { color: #0369a1; }
+
+    .search-box {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid rgba(30, 41, 59, 0.2);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      outline: none;
+      margin-bottom: 8px;
+      font-family: inherit;
+    }
+    .search-box:focus { border-color: var(--an-1); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12); }
+
+    .filter-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.73rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: 0.15s;
+      font-family: inherit;
+      font-weight: 500;
+    }
+    .pill:hover { color: var(--text-main); border-color: rgba(15, 23, 42, 0.3); }
+    .pill.active-cat { background: #ffedd5; border-color: var(--cat-1); color: #9a3412; font-weight: 700; }
+    .pill.active-an { background: #e0f2fe; border-color: var(--an-1); color: #075985; font-weight: 700; }
+
+    .ion-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-content: start;
+      max-height: calc(100vh - 210px);
+    }
+    .ion-list::-webkit-scrollbar { width: 6px; }
+    .ion-list::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.32); border-radius: 999px; }
+
+    .ion-card {
+      position: relative;
+      padding: 9px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ion-card:active { cursor: grabbing; transform: scale(0.97); }
+    .ion-card.cation:hover {
+      background: var(--cat-soft);
+      border-color: var(--cat-1);
+      box-shadow: 0 4px 12px var(--cat-glow);
+      transform: translateY(-2px);
+    }
+    .ion-card.anion:hover {
+      background: var(--an-soft);
+      border-color: var(--an-1);
+      box-shadow: 0 4px 12px var(--an-glow);
+      transform: translateY(-2px);
+    }
+
+    .ion-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+    .ion-sym { font-size: 0.98rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cation .ion-sym { color: #c2410c; }
+    .anion .ion-sym { color: #0369a1; }
+
+    .ion-charge-pill { font-size: 0.68rem; font-weight: 700; padding: 1px 5px; border-radius: 6px; flex-shrink: 0; }
+    .cation .ion-charge-pill { background: #ffedd5; color: #c2410c; }
+    .anion .ion-charge-pill { background: #e0f2fe; color: #0369a1; }
+
+    .ion-name { font-size: 0.78rem; color: var(--text-main); font-weight: 600; line-height: 1.25; }
+    .ion-hint { font-size: 0.68rem; color: var(--text-sub); line-height: 1.2; }
+    .sub-tag {
+      display: inline-block;
+      font-size: 0.64rem;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      font-weight: 700;
+      width: fit-content;
+      margin-top: 1px;
+    }
+
+    /* Center Lab */
+    .lab-panel { position: relative; display: flex; flex-direction: column; padding: 14px; gap: 12px; }
+
+    .challenge-bar {
+      display: none;
+      background: linear-gradient(135deg, #e0f2fe, #dcfce7);
+      border: 1px solid #7dd3fc;
+      border-radius: 13px;
+      padding: 11px 14px;
+      gap: 10px;
+      flex-direction: column;
+    }
+    .challenge-bar.show { display: flex; }
+    .challenge-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .challenge-target { font-size: 1.05rem; font-weight: 800; color: #0c4a6e; }
+    .challenge-sub { font-size: 0.82rem; color: #334155; }
+
+    .hud-grid { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 10px; align-items: center; }
+    .charge-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      text-align: center;
+    }
+    .charge-label { font-size: 0.74rem; color: var(--text-sub); font-weight: 600; }
+    .charge-val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+    .pos-val { color: var(--cat-1); }
+    .neg-val { color: var(--an-1); }
+
+    .scale-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .scale-stage { width: 100%; height: 44px; position: relative; display: flex; align-items: center; justify-content: center; }
+    .scale-pillar { width: 4px; height: 26px; background: #94a3b8; position: absolute; bottom: 2px; border-radius: 2px; }
+    .scale-base { width: 42px; height: 4px; background: #64748b; position: absolute; bottom: 0; border-radius: 99px; }
+    .scale-beam {
+      width: 78%;
+      height: 5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--cat-1), #94a3b8, var(--an-1));
+      position: relative;
+      transform-origin: center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      top: -4px;
+    }
+    .scale-beam::before, .scale-beam::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      top: -4.5px;
+    }
+    .scale-beam::before { left: -4px; background: var(--cat-1); box-shadow: 0 0 8px var(--cat-glow); }
+    .scale-beam::after { right: -4px; background: var(--an-1); box-shadow: 0 0 8px var(--an-glow); }
+
+    .net-status { font-size: 0.78rem; font-weight: 700; color: var(--text-sub); text-align: center; }
+    .net-status.balanced { color: var(--ok); }
+    .net-status.unbalanced { color: var(--warn); }
+    .net-status.invalid { color: var(--err); }
+
+    /* Chamber */
+    .chamber {
+      position: relative;
+      flex: 1;
+      min-height: 225px;
+      border-radius: 16px;
+      border: 2px dashed rgba(100, 116, 139, 0.35);
+      background: radial-gradient(circle at center, #ffffff 10%, #fafce8 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      overflow: hidden;
+    }
+    .chamber.drag-over { border-color: var(--an-1); box-shadow: inset 0 0 26px rgba(2, 132, 199, 0.16); }
+    .chamber.bonded {
+      border-style: solid;
+      border-color: #10b981;
+      background: radial-gradient(circle at center, #ffffff, #ecfdf5);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.18);
+    }
+    .chamber.bonded-unstable {
+      border-style: solid;
+      border-color: #f59e0b;
+      background: radial-gradient(circle at center, #ffffff, #fffbeb);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.18);
+    }
+    .chamber.bonded-invalid {
+      border-style: solid;
+      border-color: #f43f5e;
+      background: radial-gradient(circle at center, #ffffff, #fff1f2);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.18);
+    }
+
+    #fxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+    .chamber-empty { text-align: center; color: var(--text-sub); font-size: 0.9rem; line-height: 1.7; pointer-events: none; }
+    .chamber-empty strong { color: var(--text-main); }
+
+    .particles-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      max-width: 100%;
+      transition: gap 0.4s ease;
+    }
+    .chamber.bonded .particles-wrap, .chamber.bonded-unstable .particles-wrap { gap: 6px; }
+
+    .ion-orb {
+      min-width: 66px;
+      height: 66px;
+      padding: 0 12px;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+      animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.16s, opacity 0.16s;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+    }
+    .ion-orb:hover { transform: scale(1.08); }
+    .ion-orb:hover::after {
+      content: "×";
+      position: absolute;
+      top: -5px;
+      right: -3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+    }
+    .ion-orb.cation {
+      background: radial-gradient(circle at 30% 28%, #fb923c, #ea580c 72%, #9a3412);
+      color: #ffffff;
+      box-shadow: 0 6px 16px var(--cat-glow);
+    }
+    .ion-orb.anion {
+      background: radial-gradient(circle at 30% 28%, #38bdf8, #0284c7 72%, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 6px 16px var(--an-glow);
+    }
+    .orb-sym { font-size: 0.98rem; line-height: 1.1; }
+    .orb-ch { font-size: 0.68rem; opacity: 0.94; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.35); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .chamber-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Result Card */
+    .result-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      min-height: 138px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+    }
+    .result-card.success { border-color: #34d399; background: #ecfdf5; }
+    .result-card.unstable { border-color: #fbbf24; background: #fffbeb; }
+    .result-card.invalid { border-color: #fb7185; background: #fff1f2; }
+
+    .status-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .status-pill.stable { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+    .status-pill.unstable { background: #fef3c7; color: #92400e; border: 1px solid #fbbf24; }
+    .status-pill.nonexistent { background: #ffe4e6; color: #9f1239; border: 1px solid #fb7185; }
+
+    .result-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .formula-big { font-size: 1.85rem; font-weight: 800; letter-spacing: 0.03em; color: #047857; }
+    .result-card.unstable .formula-big { color: #b45309; }
+    .result-card.invalid .formula-big { color: #be123c; text-decoration: line-through; opacity: 0.85; font-size: 1.55rem; }
+
+    .compound-name { font-size: 1.22rem; font-weight: 800; color: #0f172a; }
+    .iupac-tag {
+      font-size: 0.78rem;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .result-desc { font-size: 0.87rem; color: #334155; line-height: 1.55; }
+    .reality-note {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.82);
+      border-left: 3px solid var(--warn);
+      color: #78350f;
+    }
+    .result-card.invalid .reality-note { border-left-color: var(--err); color: #881337; }
+    .result-meta { font-size: 0.77rem; color: var(--text-sub); display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-0);
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; line-height: 1.6; font-size: 0.9rem; color: var(--text-main); }
+
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .guide-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .guide-box h4 { color: #b45309; margin-bottom: 6px; font-size: 0.94rem; }
+    .guide-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .guide-table th, .guide-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    .guide-table th { background: var(--bg-soft); color: #0369a1; }
+
+    .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .dex-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .dex-item:hover { border-color: var(--ok); background: var(--ok-soft); transform: translateY(-2px); }
+    .dex-formula { font-size: 1.15rem; font-weight: 800; color: #047857; }
+    .dex-name { font-size: 0.9rem; font-weight: 700; margin-top: 2px; color: #0f172a; }
+    .dex-iupac { font-size: 0.74rem; color: #b45309; }
+
+    sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
+    sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
+
+    @media (max-width: 1100px) {
+      main { grid-template-columns: 1fr; max-width: 820px; }
+      .lab-panel { order: -1; }
+      .ion-list { max-height: 280px; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">±</div>
+      <div>
+        <h1>正負離子鍵結實驗室</h1>
+        <span>120+ 種離子・亞離子・智慧搜尋・自動含氫合併與自然界存在性判別</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn active" id="btnFreeMode">🧪 自由探索</button>
+      <button class="btn" id="btnChallengeMode">🎯 合成挑戰</button>
+      <button class="btn warn-btn" id="btnGuide">📖 亞/正/次/過指南</button>
+      <button class="btn" id="btnDex">📚 真實圖鑑 <span class="badge-count" id="dexCount">0</span></button>
+      <button class="btn" id="btnSound">🔊 音效開</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: Cations -->
+    <section class="panel" aria-label="正離子區">
+      <div class="panel-header">
+        <div class="panel-title cat-title">
+          <span>＋ 正離子（陽離子）</span>
+          <span id="catTotalCount" style="font-size:0.78rem;opacity:0.85"></span>
+        </div>
+        <input class="search-box" id="catSearch" placeholder="搜尋正離子（如：亞鐵、Fe(2+)、Hg2）" />
+        <div class="filter-pills" id="catFilters"></div>
+      </div>
+      <div class="ion-list" id="catList"></div>
+    </section>
+
+    <!-- Center: Reaction Lab -->
+    <section class="panel lab-panel" aria-label="中間合成區">
+      <div class="challenge-bar" id="challengeBar">
+        <div class="challenge-row">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="challengeTierBtns">
+            <button class="pill active-an" data-tier="basic">基礎入門</button>
+            <button class="pill" data-tier="sub">★ 亞離子特訓</button>
+            <button class="pill" data-tier="adv">進階綜合</button>
+          </div>
+          <div style="font-size:0.84rem;color:#047857;font-weight:800;">
+            得分：<span id="scoreVal">0</span> 連擊：<span id="streakVal">0</span>
+          </div>
+        </div>
+        <div class="challenge-row">
+          <div>
+            <div class="challenge-target" id="challengeTarget">目標：氯化鈉</div>
+            <div class="challenge-sub" id="challengeHint">提示：食鹽的主要成分</div>
+          </div>
+          <button class="btn" id="btnSkipChallenge">換一題 ↻</button>
+        </div>
+      </div>
+
+      <div class="hud-grid">
+        <div class="charge-box">
+          <div class="charge-label">總正電荷</div>
+          <div class="charge-val pos-val" id="posChargeDisplay">+0</div>
+        </div>
+        <div class="scale-wrap">
+          <div class="scale-stage">
+            <div class="scale-beam" id="scaleBeam"></div>
+            <div class="scale-pillar"></div>
+            <div class="scale-base"></div>
+          </div>
+          <div class="net-status" id="netStatus">尚未加入離子</div>
+        </div>
+        <div class="charge-box">
+          <div class="charge-label">總負電荷</div>
+          <div class="charge-val neg-val" id="negChargeDisplay">0</div>
+        </div>
+      </div>
+
+      <div class="chamber" id="chamber">
+        <canvas id="fxCanvas"></canvas>
+        <div class="chamber-empty" id="chamberEmpty">
+          <strong>點擊或拖曳</strong>左側正離子與右側負離子到這裡<br />
+          達到電中性後會自動檢查「<strong>自然界是否真實存在</strong>」並顯示正確化學式！
+        </div>
+        <div class="particles-wrap" id="particlesWrap"></div>
+      </div>
+
+      <div class="chamber-controls">
+        <div style="font-size:0.78rem;color:var(--text-sub);">💡 點擊反應艙裡的離子球可單獨移除</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn ok-btn" id="btnAutoBalance" title="依據目前選定的正負離子自動補足到電中性">⚖️ 一鍵配平</button>
+          <button class="btn danger-btn" id="btnClear">🗑️ 清空反應艙</button>
+        </div>
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <div class="result-desc" style="color:var(--text-sub);">
+          準備就緒！試試 <strong>H⁺ + HS⁻</strong>（自動合併為 <strong>H<sub>2</sub>S</strong>）、<strong>Na⁺ + O<sub>2</sub><sup>2−</sup></strong>（過氧化鈉），或測試 <strong>Fe³⁺ + I⁻</strong> 看看為何自然界不存在。
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Anions -->
+    <section class="panel" aria-label="負離子區">
+      <div class="panel-header">
+        <div class="panel-title an-title">
+          <span>－ 負離子（陰離子）</span>
+          <span id="anTotalCount" style="font-size:0.78rem;opacity:0.85"></span>
+        </div>
+        <input class="search-box" id="anSearch" placeholder="搜尋負離子（如：O2(2-)、過氧、亞硫酸）" />
+        <div class="filter-pills" id="anFilters"></div>
+      </div>
+      <div class="ion-list" id="anList"></div>
+    </section>
+  </main>
+
+  <!-- Naming & Reality Guide Modal -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>📖 命名規則與「為何有些電中性組合在自然界不存在？」</h3>
+        <button class="btn" data-close="guideModal">關閉 ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-grid">
+          <div class="guide-box">
+            <h4>1. 變價金屬陽離子：高正、低亞</h4>
+            <p>同一金屬有兩種常見正價時，<strong>較低價加「亞」</strong>：</p>
+            <ul style="padding-left:18px;margin-top:6px;">
+              <li>Fe²⁺ 亞鐵（鐵(II)） vs Fe³⁺ 鐵（鐵(III)）</li>
+              <li>Cu⁺ 亞銅（銅(I)） vs Cu²⁺ 銅（銅(II)）</li>
+              <li>Hg₂²⁺ 亞汞（雙聚汞(I)） vs Hg²⁺ 汞（汞(II)）</li>
+              <li>Sn²⁺ 亞錫（錫(II)） vs Sn⁴⁺ 錫（錫(IV)）</li>
+            </ul>
+          </div>
+          <div class="guide-box">
+            <h4>2. 含氧酸根：次 → 亞 → 正 → 過</h4>
+            <ul style="padding-left:18px;margin-top:6px;">
+              <li><strong>次</strong>氯酸根 ClO⁻（Cl +1）</li>
+              <li><strong>亞</strong>氯酸根 ClO₂⁻（Cl +3）</li>
+              <li><strong>（正）</strong>氯酸根 ClO₃⁻（Cl +5）</li>
+              <li><strong>過</strong>氯酸根 ClO₄⁻（Cl +7）</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="guide-box">
+          <h4>3. 為什麼有些「電荷平衡」的組合在自然界不存在？</h4>
+          <p>
+            • <strong>氧化還原互斥</strong>：強氧化離子遇上強還原離子會直接反應，例如 <strong>Fe³⁺ + I⁻</strong> 會生成 Fe²⁺ + I₂（不存在 FeI₃）；<strong>Cu²⁺ + I⁻</strong> 會生成 CuI↓ + I₂（不存在 CuI₂）；<strong>Fe²⁺ + MnO₄⁻</strong> 會立刻互相氧化還原。<br />
+            • <strong>徹底雙水解</strong>：高價陽離子（Al³⁺、Fe³⁺、Cr³⁺ 等）遇碳酸根會立刻反應成氫氧化物沉澱與 CO₂（不存在 Al₂(CO₃)₃）。<br />
+            • <strong>瞬間脫水或歧化</strong>：<strong>AgOH</strong> 立刻脫水變 Ag₂O；<strong>Hg₂S</strong> 立刻歧化為 HgS + Hg；<strong>Cu⁺</strong> 與多數含氧酸根易歧化為 Cu²⁺ + Cu。<br />
+            • <strong>不可約分與氫合併規則</strong>：過氧化鈉為 <strong>Na₂O₂</strong>（O₂²⁻ 不可約分）；H⁺ 與 HS⁻ 結合自動合併寫作 <strong>H₂S</strong>。
+          </p>
+        </div>
+
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th>系列</th>
+              <th>次（更低氧化數）</th>
+              <th>亞（較低氧化數）</th>
+              <th>正（標準）</th>
+              <th>過（更高氧化數）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>氯（Cl）</td><td>ClO⁻ 次氯酸根</td><td>ClO₂⁻ 亞氯酸根</td><td>ClO₃⁻ 氯酸根</td><td>ClO₄⁻ 過氯酸根</td></tr>
+            <tr><td>硫（S）</td><td>—</td><td>SO₃²⁻ 亞硫酸根</td><td>SO₄²⁻ 硫酸根</td><td>S₂O₈²⁻ 過二硫酸根</td></tr>
+            <tr><td>氮（N）</td><td>N₂O₂²⁻ 次硝酸根</td><td>NO₂⁻ 亞硝酸根</td><td>NO₃⁻ 硝酸根</td><td>—</td></tr>
+            <tr><td>磷（P）</td><td>H₂PO₂⁻ 次磷酸根</td><td>HPO₃²⁻ 亞磷酸根</td><td>PO₄³⁻ 磷酸根</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encyclopedia Modal -->
+  <div class="modal-backdrop" id="dexModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>📚 真實化合物收集圖鑑（僅收錄自然界存在之化合物）</h3>
+        <div style="display:flex;gap:8px;">
+          <button class="btn danger-btn" id="btnResetDex">清除紀錄</button>
+          <button class="btn" data-close="dexModal">關閉 ✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="dexEmpty" style="color:var(--text-sub);text-align:center;padding:24px;">尚未合成任何真實化合物，快回反應艙試試吧！</div>
+        <div class="dex-grid" id="dexGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. 完整離子資料庫（56 種正離子 + 65 種負離子 = 121 種）
+       ============================================================ */
+    const CATIONS = [
+      // +1
+      { id: "H+", sym: "H", charge: 1, name: "氫離子", stem: "氫", cat: "1" },
+      { id: "Li+", sym: "Li", charge: 1, name: "鋰離子", stem: "鋰", cat: "1" },
+      { id: "Na+", sym: "Na", charge: 1, name: "鈉離子", stem: "鈉", cat: "1" },
+      { id: "K+", sym: "K", charge: 1, name: "鉀離子", stem: "鉀", cat: "1" },
+      { id: "Rb+", sym: "Rb", charge: 1, name: "銣離子", stem: "銣", cat: "1" },
+      { id: "Cs+", sym: "Cs", charge: 1, name: "銫離子", stem: "銫", cat: "1" },
+      { id: "Ag+", sym: "Ag", charge: 1, name: "銀離子", stem: "銀", cat: "1" },
+      { id: "Cu+", sym: "Cu", charge: 1, name: "亞銅離子", stem: "亞銅", iupac: "銅(I)", isSub: true, pair: "高價 Cu²⁺", cat: "1" },
+      { id: "Au+", sym: "Au", charge: 1, name: "亞金離子", stem: "亞金", iupac: "金(I)", isSub: true, pair: "高價 Au³⁺", cat: "1" },
+      { id: "Tl+", sym: "Tl", charge: 1, name: "亞鉈離子", stem: "亞鉈", iupac: "鉈(I)", isSub: true, pair: "高價 Tl³⁺", cat: "1" },
+      { id: "NH4+", sym: "NH4", charge: 1, name: "銨根離子", stem: "銨", multiWrap: true, cat: "poly" },
+      { id: "H3O+", sym: "H3O", charge: 1, name: "水合氫離子", stem: "水合氫", multiWrap: true, pair: "僅存於水溶液", cat: "poly" },
+      { id: "AgNH32+", sym: "[Ag(NH3)2]", charge: 1, name: "二氨合銀離子", stem: "二氨合銀(I)", isComplex: true, cat: "poly" },
+
+      // +2
+      { id: "Be2+", sym: "Be", charge: 2, name: "鈹離子", stem: "鈹", cat: "2" },
+      { id: "Mg2+", sym: "Mg", charge: 2, name: "鎂離子", stem: "鎂", cat: "2" },
+      { id: "Ca2+", sym: "Ca", charge: 2, name: "鈣離子", stem: "鈣", cat: "2" },
+      { id: "Sr2+", sym: "Sr", charge: 2, name: "鍶離子", stem: "鍶", cat: "2" },
+      { id: "Ba2+", sym: "Ba", charge: 2, name: "鋇離子", stem: "鋇", cat: "2" },
+      { id: "Zn2+", sym: "Zn", charge: 2, name: "鋅離子", stem: "鋅", cat: "2" },
+      { id: "Cd2+", sym: "Cd", charge: 2, name: "鎘離子", stem: "鎘", cat: "2" },
+      { id: "Cu2+", sym: "Cu", charge: 2, name: "銅離子", stem: "銅", iupac: "銅(II)", pair: "低價 Cu⁺ 亞銅", cat: "2" },
+      { id: "Fe2+", sym: "Fe", charge: 2, name: "亞鐵離子", stem: "亞鐵", iupac: "鐵(II)", isSub: true, pair: "高價 Fe³⁺", cat: "2" },
+      { id: "Hg2_2+", sym: "Hg2", charge: 2, name: "亞汞離子", stem: "亞汞", iupac: "汞(I)", isSub: true, pair: "雙聚不可約・高價 Hg²⁺", multiWrap: true, cat: "2" },
+      { id: "Hg2+", sym: "Hg", charge: 2, name: "汞離子", stem: "汞", iupac: "汞(II)", pair: "低價 Hg₂²⁺ 亞汞", cat: "2" },
+      { id: "Sn2+", sym: "Sn", charge: 2, name: "亞錫離子", stem: "亞錫", iupac: "錫(II)", isSub: true, pair: "高價 Sn⁴⁺", cat: "2" },
+      { id: "Pb2+", sym: "Pb", charge: 2, name: "亞鉛離子", stem: "鉛", iupac: "鉛(II)", isSub: true, pair: "常見 +2・高價 Pb⁴⁺", cat: "2" },
+      { id: "Cr2+", sym: "Cr", charge: 2, name: "亞鉻離子", stem: "亞鉻", iupac: "鉻(II)", isSub: true, pair: "強還原・高價 Cr³⁺", cat: "2" },
+      { id: "Mn2+", sym: "Mn", charge: 2, name: "亞錳離子", stem: "亞錳", iupac: "錳(II)", isSub: true, pair: "高價 Mn³⁺/Mn⁴⁺", cat: "2" },
+      { id: "Co2+", sym: "Co", charge: 2, name: "亞鈷離子", stem: "亞鈷", iupac: "鈷(II)", isSub: true, pair: "高價 Co³⁺", cat: "2" },
+      { id: "Ni2+", sym: "Ni", charge: 2, name: "亞鎳離子", stem: "亞鎳", iupac: "鎳(II)", isSub: true, pair: "高價 Ni³⁺", cat: "2" },
+      { id: "Pt2+", sym: "Pt", charge: 2, name: "亞鉑離子", stem: "亞鉑", iupac: "鉑(II)", isSub: true, pair: "高價 Pt⁴⁺", cat: "2" },
+      { id: "Ti2+", sym: "Ti", charge: 2, name: "亞鈦(II)離子", stem: "亞鈦", iupac: "鈦(II)", isSub: true, pair: "極強還原・僅存無水物", cat: "2" },
+      { id: "V2+", sym: "V", charge: 2, name: "亞釩離子", stem: "亞釩", iupac: "釩(II)", isSub: true, pair: "極強還原・高價 V³⁺", cat: "2" },
+      { id: "UO2_2+", sym: "UO2", charge: 2, name: "鈾醯離子", stem: "鈾醯", multiWrap: true, cat: "poly" },
+      { id: "CuNH34_2+", sym: "[Cu(NH3)4]", charge: 2, name: "四氨合銅離子", stem: "四氨合銅(II)", isComplex: true, cat: "poly" },
+
+      // +3
+      { id: "Al3+", sym: "Al", charge: 3, name: "鋁離子", stem: "鋁", cat: "3" },
+      { id: "Ga3+", sym: "Ga", charge: 3, name: "鎵離子", stem: "鎵", cat: "3" },
+      { id: "Sc3+", sym: "Sc", charge: 3, name: "鈧離子", stem: "鈧", cat: "3" },
+      { id: "Fe3+", sym: "Fe", charge: 3, name: "鐵離子", stem: "鐵", iupac: "鐵(III)", pair: "低價 Fe²⁺ 亞鐵", cat: "3" },
+      { id: "Cr3+", sym: "Cr", charge: 3, name: "鉻離子", stem: "鉻", iupac: "鉻(III)", pair: "低價 Cr²⁺ 亞鉻", cat: "3" },
+      { id: "Mn3+", sym: "Mn", charge: 3, name: "錳(III)離子", stem: "錳", iupac: "錳(III)", pair: "強氧化・易歧化", cat: "3" },
+      { id: "Co3+", sym: "Co", charge: 3, name: "鈷離子", stem: "鈷", iupac: "鈷(III)", pair: "極強氧化・多成錯鹽", cat: "3" },
+      { id: "Ni3+", sym: "Ni", charge: 3, name: "鎳(III)離子", stem: "鎳", iupac: "鎳(III)", pair: "極強氧化・極少單鹽", cat: "3" },
+      { id: "Au3+", sym: "Au", charge: 3, name: "金離子", stem: "金", iupac: "金(III)", pair: "低價 Au⁺ 亞金", cat: "3" },
+      { id: "Tl3+", sym: "Tl", charge: 3, name: "鉈離子", stem: "鉈", iupac: "鉈(III)", pair: "低價 Tl⁺ 亞鉈", cat: "3" },
+      { id: "Ti3+", sym: "Ti", charge: 3, name: "亞鈦(III)離子", stem: "亞鈦", iupac: "鈦(III)", isSub: true, pair: "強還原・高價 Ti⁴⁺", cat: "3" },
+      { id: "V3+", sym: "V", charge: 3, name: "釩(III)離子", stem: "釩", iupac: "釩(III)", pair: "低價 V²⁺ 亞釩", cat: "3" },
+      { id: "Ce3+", sym: "Ce", charge: 3, name: "亞鈰離子", stem: "亞鈰", iupac: "鈰(III)", isSub: true, pair: "高價 Ce⁴⁺", cat: "3" },
+      { id: "Sb3+", sym: "Sb", charge: 3, name: "亞銻離子", stem: "亞銻", iupac: "銻(III)", isSub: true, pair: "高價 Sb(V)", cat: "3" },
+      { id: "Bi3+", sym: "Bi", charge: 3, name: "鉍離子", stem: "鉍", iupac: "鉍(III)", cat: "3" },
+
+      // +4
+      { id: "Sn4+", sym: "Sn", charge: 4, name: "錫離子", stem: "錫", iupac: "錫(IV)", pair: "低價 Sn²⁺ 亞錫", cat: "4" },
+      { id: "Pb4+", sym: "Pb", charge: 4, name: "鉛(IV)離子", stem: "正鉛", iupac: "鉛(IV)", pair: "強氧化・低價 Pb²⁺", cat: "4" },
+      { id: "Pt4+", sym: "Pt", charge: 4, name: "鉑離子", stem: "鉑", iupac: "鉑(IV)", pair: "低價 Pt²⁺ 亞鉑", cat: "4" },
+      { id: "Ti4+", sym: "Ti", charge: 4, name: "鈦離子", stem: "鈦", iupac: "鈦(IV)", pair: "易水解・多為共價", cat: "4" },
+      { id: "Mn4+", sym: "Mn", charge: 4, name: "錳(IV)離子", stem: "四價錳", iupac: "錳(IV)", pair: "強氧化・主要為 MnO₂", cat: "4" },
+      { id: "Ce4+", sym: "Ce", charge: 4, name: "鈰離子", stem: "鈰", iupac: "鈰(IV)", pair: "強氧化・低價 Ce³⁺", cat: "4" },
+      { id: "Zr4+", sym: "Zr", charge: 4, name: "鋯離子", stem: "鋯", iupac: "鋯(IV)", cat: "4" }
+    ];
+
+    const ANIONS = [
+      // -1
+      { id: "H-", sym: "H", charge: -1, name: "氫負離子", prefix: "氫化", pair: "強鹼強還原", cat: "-1" },
+      { id: "F-", sym: "F", charge: -1, name: "氟離子", prefix: "氟化", cat: "-1" },
+      { id: "Cl-", sym: "Cl", charge: -1, name: "氯離子", prefix: "氯化", cat: "-1" },
+      { id: "Br-", sym: "Br", charge: -1, name: "溴離子", prefix: "溴化", cat: "-1" },
+      { id: "I-", sym: "I", charge: -1, name: "碘離子", prefix: "碘化", cat: "-1" },
+      { id: "OH-", sym: "OH", charge: -1, name: "氫氧根", prefix: "氫氧化", multiWrap: true, cat: "-1" },
+      { id: "CN-", sym: "CN", charge: -1, name: "氰根", prefix: "氰化", multiWrap: true, cat: "-1" },
+      { id: "OCN-", sym: "OCN", charge: -1, name: "氰酸根", prefix: "氰酸", isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "SCN-", sym: "SCN", charge: -1, name: "硫氰酸根", prefix: "硫氰酸", isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "HS-", sym: "HS", charge: -1, name: "硫氫根", prefix: "硫氫化", multiWrap: true, cat: "-1" },
+      { id: "O2-", sym: "O2", charge: -1, name: "超氧根", prefix: "超氧化", multiWrap: true, pair: "僅配活潑大陽離子", cat: "-1" },
+      { id: "I3-", sym: "I3", charge: -1, name: "三碘離子", prefix: "三碘化", multiWrap: true, pair: "需大尺寸陽離子", cat: "-1" },
+      { id: "N3-", sym: "N3", charge: -1, name: "疊氮根", prefix: "疊氮化", multiWrap: true, cat: "-1" },
+
+      // Halogen oxyanions
+      { id: "ClO-", sym: "ClO", charge: -1, name: "次氯酸根", prefix: "次氯酸", isSub: true, isAcid: true, multiWrap: true, pair: "Cl +1 價", cat: "oxy" },
+      { id: "ClO2-", sym: "ClO2", charge: -1, name: "亞氯酸根", prefix: "亞氯酸", isSub: true, isAcid: true, multiWrap: true, pair: "Cl +3 價", cat: "oxy" },
+      { id: "ClO3-", sym: "ClO3", charge: -1, name: "氯酸根", prefix: "氯酸", isAcid: true, multiWrap: true, pair: "Cl +5 價", cat: "oxy" },
+      { id: "ClO4-", sym: "ClO4", charge: -1, name: "過氯酸根", prefix: "過氯酸", isAcid: true, multiWrap: true, pair: "Cl +7 價", cat: "oxy" },
+      { id: "BrO-", sym: "BrO", charge: -1, name: "次溴酸根", prefix: "次溴酸", isSub: true, isAcid: true, multiWrap: true, pair: "Br +1 價", cat: "oxy" },
+      { id: "BrO2-", sym: "BrO2", charge: -1, name: "亞溴酸根", prefix: "亞溴酸", isSub: true, isAcid: true, multiWrap: true, pair: "Br +3・極不穩定", cat: "oxy" },
+      { id: "BrO3-", sym: "BrO3", charge: -1, name: "溴酸根", prefix: "溴酸", isAcid: true, multiWrap: true, pair: "Br +5 價", cat: "oxy" },
+      { id: "BrO4-", sym: "BrO4", charge: -1, name: "過溴酸根", prefix: "過溴酸", isAcid: true, multiWrap: true, pair: "Br +7 價", cat: "oxy" },
+      { id: "IO-", sym: "IO", charge: -1, name: "次碘酸根", prefix: "次碘酸", isSub: true, isAcid: true, multiWrap: true, pair: "I +1 價", cat: "oxy" },
+      { id: "IO2-", sym: "IO2", charge: -1, name: "亞碘酸根", prefix: "亞碘酸", isSub: true, isAcid: true, multiWrap: true, pair: "I +3・極不穩定", cat: "oxy" },
+      { id: "IO3-", sym: "IO3", charge: -1, name: "碘酸根", prefix: "碘酸", isAcid: true, multiWrap: true, pair: "I +5 價", cat: "oxy" },
+      { id: "IO4-", sym: "IO4", charge: -1, name: "過碘酸根", prefix: "過碘酸", isAcid: true, multiWrap: true, pair: "I +7 價", cat: "oxy" },
+
+      // Other -1
+      { id: "NO2-", sym: "NO2", charge: -1, name: "亞硝酸根", prefix: "亞硝酸", isSub: true, isAcid: true, multiWrap: true, pair: "高價 NO₃⁻", cat: "oxy" },
+      { id: "NO3-", sym: "NO3", charge: -1, name: "硝酸根", prefix: "硝酸", isAcid: true, multiWrap: true, pair: "低價 NO₂⁻ 亞硝酸", cat: "oxy" },
+      { id: "HSO3-", sym: "HSO3", charge: -1, name: "亞硫酸氫根", prefix: "亞硫酸氫", isSub: true, multiWrap: true, cat: "oxy" },
+      { id: "HSO4-", sym: "HSO4", charge: -1, name: "硫酸氫根", prefix: "硫酸氫", multiWrap: true, cat: "oxy" },
+      { id: "HCO3-", sym: "HCO3", charge: -1, name: "碳酸氫根", prefix: "碳酸氫", multiWrap: true, cat: "oxy" },
+      { id: "H2PO2-", sym: "H2PO2", charge: -1, name: "次磷酸根", prefix: "次磷酸", isSub: true, isAcid: true, multiWrap: true, pair: "P +1 價", cat: "oxy" },
+      { id: "H2PO4-", sym: "H2PO4", charge: -1, name: "磷酸二氫根", prefix: "磷酸二氫", multiWrap: true, cat: "oxy" },
+      { id: "MnO4-", sym: "MnO4", charge: -1, name: "過錳酸根", prefix: "過錳酸", isAcid: true, multiWrap: true, pair: "強氧化・Mn +7", cat: "oxy" },
+      { id: "AlO2-", sym: "AlO2", charge: -1, name: "偏鋁酸根", prefix: "偏鋁酸", multiWrap: true, cat: "oxy" },
+      { id: "AlOH4-", sym: "[Al(OH)4]", charge: -1, name: "四羥合鋁酸根", prefix: "四羥合鋁酸", isComplex: true, cat: "complex" },
+      { id: "CH3COO-", sym: "CH3COO", charge: -1, name: "醋酸根（乙酸根）", prefix: "醋酸", organicFirst: true, isAcid: true, multiWrap: true, cat: "complex" },
+      { id: "HCOO-", sym: "HCOO", charge: -1, name: "甲酸根", prefix: "甲酸", organicFirst: true, isAcid: true, multiWrap: true, cat: "complex" },
+      { id: "C6H5COO-", sym: "C6H5COO", charge: -1, name: "苯甲酸根", prefix: "苯甲酸", organicFirst: true, isAcid: true, multiWrap: true, cat: "complex" },
+
+      // -2
+      { id: "O2--", sym: "O", charge: -2, name: "氧離子", prefix: "氧化", cat: "-2" },
+      { id: "O2_2-", sym: "O2", charge: -2, name: "過氧根", prefix: "過氧化", multiWrap: true, pair: "雙聚不可約", cat: "-2" },
+      { id: "S2--", sym: "S", charge: -2, name: "硫離子", prefix: "硫化", cat: "-2" },
+      { id: "S2_2-", sym: "S2", charge: -2, name: "二硫離子（過硫）", prefix: "二硫化", multiWrap: true, pair: "如黃鐵礦 FeS₂", cat: "-2" },
+      { id: "Se2-", sym: "Se", charge: -2, name: "硒離子", prefix: "硒化", cat: "-2" },
+      { id: "Te2-", sym: "Te", charge: -2, name: "碲離子", prefix: "碲化", cat: "-2" },
+      { id: "C2_2-", sym: "C2", charge: -2, name: "碳化二離子", prefix: "碳化", multiWrap: true, pair: "如電石 CaC₂", cat: "-2" },
+      { id: "SO3_2-", sym: "SO3", charge: -2, name: "亞硫酸根", prefix: "亞硫酸", isSub: true, isAcid: true, multiWrap: true, pair: "高價 SO₄²⁻", cat: "oxy" },
+      { id: "SO4_2-", sym: "SO4", charge: -2, name: "硫酸根", prefix: "硫酸", isAcid: true, multiWrap: true, pair: "低價 SO₃²⁻ 亞硫酸", cat: "oxy" },
+      { id: "S2O3_2-", sym: "S2O3", charge: -2, name: "硫代硫酸根", prefix: "硫代硫酸", isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "S2O5_2-", sym: "S2O5", charge: -2, name: "焦亞硫酸根", prefix: "焦亞硫酸", isSub: true, isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "S2O8_2-", sym: "S2O8", charge: -2, name: "過二硫酸根", prefix: "過二硫酸", isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "N2O2_2-", sym: "N2O2", charge: -2, name: "次硝酸根", prefix: "次硝酸", isSub: true, isAcid: true, multiWrap: true, pair: "N +1 價", cat: "oxy" },
+      { id: "CO3_2-", sym: "CO3", charge: -2, name: "碳酸根", prefix: "碳酸", isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "C2O4_2-", sym: "C2O4", charge: -2, name: "草酸根", prefix: "草酸", isAcid: true, multiWrap: true, cat: "complex" },
+      { id: "SiO3_2-", sym: "SiO3", charge: -2, name: "矽酸根", prefix: "矽酸", isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "HPO3_2-", sym: "HPO3", charge: -2, name: "亞磷酸根", prefix: "亞磷酸", isSub: true, isAcid: true, multiWrap: true, pair: "P +3 價", cat: "oxy" },
+      { id: "HPO4_2-", sym: "HPO4", charge: -2, name: "磷酸氫根", prefix: "磷酸氫", multiWrap: true, cat: "oxy" },
+      { id: "SeO3_2-", sym: "SeO3", charge: -2, name: "亞硒酸根", prefix: "亞硒酸", isSub: true, isAcid: true, multiWrap: true, pair: "高價 SeO₄²⁻", cat: "oxy" },
+      { id: "SeO4_2-", sym: "SeO4", charge: -2, name: "硒酸根", prefix: "硒酸", isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "MnO4_2-", sym: "MnO4", charge: -2, name: "錳酸根", prefix: "錳酸", isAcid: true, multiWrap: true, pair: "Mn +6 價", cat: "oxy" },
+      { id: "CrO4_2-", sym: "CrO4", charge: -2, name: "鉻酸根", prefix: "鉻酸", isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "Cr2O7_2-", sym: "Cr2O7", charge: -2, name: "重鉻酸根", prefix: "重鉻酸", isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "FeO4_2-", sym: "FeO4", charge: -2, name: "高鐵酸根", prefix: "高鐵酸", isAcid: true, multiWrap: true, pair: "極強氧化・Fe +6", cat: "oxy" },
+      { id: "ZnO2_2-", sym: "ZnO2", charge: -2, name: "鋅酸根", prefix: "鋅酸", multiWrap: true, cat: "oxy" },
+      { id: "SnO2_2-", sym: "SnO2", charge: -2, name: "亞錫酸根", prefix: "亞錫酸", isSub: true, multiWrap: true, cat: "oxy" },
+      { id: "B4O7_2-", sym: "B4O7", charge: -2, name: "四硼酸根", prefix: "四硼酸", isAcid: true, multiWrap: true, cat: "oxy" },
+
+      // -3 & -4
+      { id: "N3--", sym: "N", charge: -3, name: "氮離子", prefix: "氮化", cat: "-34" },
+      { id: "P3-", sym: "P", charge: -3, name: "磷離子", prefix: "磷化", cat: "-34" },
+      { id: "As3-", sym: "As", charge: -3, name: "砷離子", prefix: "砷化", cat: "-34" },
+      { id: "PO4_3-", sym: "PO4", charge: -3, name: "磷酸根", prefix: "磷酸", isAcid: true, multiWrap: true, cat: "-34" },
+      { id: "AsO3_3-", sym: "AsO3", charge: -3, name: "亞砷酸根", prefix: "亞砷酸", isSub: true, isAcid: true, multiWrap: true, pair: "As +3 價", cat: "-34" },
+      { id: "AsO4_3-", sym: "AsO4", charge: -3, name: "砷酸根", prefix: "砷酸", isAcid: true, multiWrap: true, cat: "-34" },
+      { id: "BO3_3-", sym: "BO3", charge: -3, name: "硼酸根", prefix: "硼酸", isAcid: true, multiWrap: true, cat: "-34" },
+      { id: "FeCN6_3-", sym: "[Fe(CN)6]", charge: -3, name: "鐵氰化根", prefix: "鐵氰化", isComplex: true, pair: "六氰合鐵(III)", cat: "complex" },
+      { id: "C4-", sym: "C", charge: -4, name: "碳離子", prefix: "碳化", cat: "-34" },
+      { id: "SiO4_4-", sym: "SiO4", charge: -4, name: "正矽酸根", prefix: "正矽酸", isAcid: true, multiWrap: true, cat: "-34" },
+      { id: "P2O7_4-", sym: "P2O7", charge: -4, name: "焦磷酸根", prefix: "焦磷酸", isAcid: true, multiWrap: true, cat: "-34" },
+      { id: "FeCN6_4-", sym: "[Fe(CN)6]", charge: -4, name: "亞鐵氰化根", prefix: "亞鐵氰化", isSub: true, isComplex: true, pair: "六氰合鐵(II)", cat: "complex" }
+    ];
+
+    /* ============================================================
+       2. 經典化合物知識庫
+       ============================================================ */
+    const COMPOUND_DB = {
+      "H+|H-": { formula: "H2", name: "氫氣", desc: "H⁺ 與 H⁻ 結合會形成最簡單的雙原子共價分子 H₂，為極輕的無色可燃氣體。" },
+      "H+|OH-": { formula: "H2O", name: "水", desc: "酸鹼中和的經典產物，地球上所有已知生命的溶劑基礎（共價分子）。" },
+      "H+|O2--": { formula: "H2O", name: "水", desc: "氫與氧形成的最穩定共價分子「水」。" },
+      "H+|O2_2-": { formula: "H2O2", name: "過氧化氫（雙氧水）", desc: "醫療消毒與溫和漂白劑，遇二氧化錳會迅速催化分解為氧氣與水。" },
+      "H+|HS-": { formula: "H2S", name: "硫化氫", desc: "無色、具腐敗臭雞蛋氣味的有毒氣體。H⁺ 與 HS⁻ 結合時氫原子必須合併寫作 H₂S（而非 HHS），屬於共價分子。" },
+      "H+|S2--": { formula: "H2S", name: "硫化氫", desc: "無色、帶臭雞蛋味的有毒氣體，溫泉區常可聞到其氣味（共價分子）。" },
+      "H+|HSO3-": { formula: "H2SO3", name: "亞硫酸", desc: "二氧化硫溶於水形成的弱酸，具漂白與還原性。", reality: { status: "unstable", badge: "⚠️ 僅存於水溶液／易分解", reason: "無法分離出純亞硫酸固體，常溫下會迅速分解為 H₂O 與 SO₂ 氣體。" } },
+      "H+|SO3_2-": { formula: "H2SO3", name: "亞硫酸", desc: "二氧化硫溶於水形成的弱酸，具漂白與還原性。", reality: { status: "unstable", badge: "⚠️ 僅存於水溶液／易分解", reason: "無法分離出純亞硫酸，極易分解回 H₂O + SO₂↑。" } },
+      "H+|HSO4-": { formula: "H2SO4", name: "硫酸", desc: "工業之母，濃硫酸具強烈脫水性、吸水性與氧化力（H⁺ + HSO₄⁻ 合併為 H₂SO₄）。" },
+      "H+|SO4_2-": { formula: "H2SO4", name: "硫酸", desc: "工業之母，濃硫酸具強烈脫水性、吸水性與氧化力。" },
+      "H+|HCO3-": { formula: "H2CO3", name: "碳酸", desc: "汽水與氣泡水的微酸來源（H⁺ + HCO₃⁻ 合併為 H₂CO₃）。", reality: { status: "unstable", badge: "⚠️ 極不穩定／易分解", reason: "常溫下極易分解為水與二氧化碳氣泡（H₂CO₃ ⇌ H₂O + CO₂↑）。" } },
+      "H+|CO3_2-": { formula: "H2CO3", name: "碳酸", desc: "二氧化碳溶於水形成的弱酸，為氣泡飲料的酸味來源。", reality: { status: "unstable", badge: "⚠️ 極不穩定／易分解", reason: "常溫下極易分解為水與二氧化碳氣體（H₂O + CO₂↑）。" } },
+      "H+|H2PO2-": { formula: "H3PO2", name: "次磷酸", desc: "強還原性一元弱酸，結構中有兩個氫直接接在磷原子上（合併寫作 H₃PO₂）。" },
+      "H+|HPO3_2-": { formula: "H3PO3", name: "亞磷酸", desc: "二元中強酸，具還原性（H⁺ 與 HPO₃²⁻ 合併寫作 H₃PO₃）。" },
+      "H+|H2PO4-": { formula: "H3PO4", name: "磷酸", desc: "可樂等飲料的常用酸味劑與除鏽劑（合併寫作 H₃PO₄）。" },
+      "H+|HPO4_2-": { formula: "H3PO4", name: "磷酸", desc: "常見三元中強酸，廣泛用於肥料與食品酸化劑（合併寫作 H₃PO₄）。" },
+      "H+|PO4_3-": { formula: "H3PO4", name: "磷酸", desc: "常見三元中強酸，常用於磷酸鹽肥料與可樂酸味劑。" },
+      "H+|N3--": { formula: "NH3", name: "氨氣", desc: "具強烈刺鼻臭味的鹼性氣體，傳統習慣寫作 NH₃ 而非 H₃N（共價分子）。" },
+      "H+|P3-": { formula: "PH3", name: "磷化氫（膦）", desc: "具大蒜腐魚臭味的劇毒自燃氣體，習慣寫作 PH₃（共價分子）。" },
+      "H+|As3-": { formula: "AsH3", name: "砷化氫（胂）", desc: "極劇毒的無色氣體，用於半導體製程，習慣寫作 AsH₃（共價分子）。" },
+      "H+|C4-": { formula: "CH4", name: "甲烷", desc: "天然氣與沼氣的主要成分，是最簡單的烷類共價分子，寫作 CH₄。" },
+      "H+|C2_2-": { formula: "C2H2", name: "乙炔（電石氣）", desc: "氧乙炔焊接用的高溫可燃氣體，含碳碳參鍵，寫作 C₂H₂。" },
+      "H+|CH3COO-": { formula: "CH3COOH", name: "醋酸（乙酸）", desc: "食用醋的主要有機酸成分，具刺激性酸味。" },
+      "H+|HCOO-": { formula: "HCOOH", name: "甲酸（蟻酸）", desc: "螞蟻與蜜蜂毒液中含有的刺激性有機弱酸。" },
+      "H+|C6H5COO-": { formula: "C6H5COOH", name: "苯甲酸（安息香酸）", desc: "常見食品防腐劑苯甲酸鈉的母體有機酸。" },
+      "H+|Cl-": { name: "氯化氫（鹽酸）", desc: "溶於水即為強酸「鹽酸」，也是人類胃酸的主要成分。" },
+      "H+|NO3-": { name: "硝酸", desc: "強酸與強氧化劑，能溶解銅並產生紅棕色二氧化氮氣體。" },
+      "H+|NO2-": { name: "亞硝酸", desc: "僅存在於低溫稀溶液的弱酸。", reality: { status: "unstable", badge: "⚠️ 極不穩定／易歧化", reason: "常溫下會迅速歧化分解為硝酸、一氧化氮與水（3HNO₂ → HNO₃ + 2NO↑ + H₂O）。" } },
+      "H+|ClO-": { name: "次氯酸", desc: "殺菌力極強的弱酸，是漂白水與次氯酸水的有效殺菌成分。", reality: { status: "unstable", badge: "⚠️ 僅存於溶液／見光分解", reason: "無法分離出純物質，受光照會分解為鹽酸與氧氣（2HClO → 2HCl + O₂↑）。" } },
+      "H+|N3-": { name: "疊氮酸", desc: "具強烈毒性與爆炸性的無色揮發性液體。", reality: { status: "unstable", badge: "⚠️ 極不穩定／易爆炸", reason: "純疊氮酸對撞擊與受熱極敏感，易劇烈分解爆炸。" } },
+
+      "Na+|Cl-": { name: "氯化鈉", desc: "日常生活中的「食鹽」，為典型的立方體離子晶體。" },
+      "Na+|OH-": { name: "氫氧化鈉（燒鹼）", desc: "強鹼，又稱苛性鈉，常用於手工肥皂、通樂與酸鹼滴定。" },
+      "Na+|HCO3-": { name: "碳酸氫鈉（小蘇打）", desc: "烘焙膨鬆劑與胃酸中和劑，受熱會釋放二氧化碳。" },
+      "Na+|CO3_2-": { name: "碳酸鈉（純鹼／蘇打）", desc: "製造玻璃與洗滌劑的重要化工原料，水溶液呈鹼性。" },
+      "Na+|ClO-": { name: "次氯酸鈉", desc: "家用含氯漂白水主要成分，切勿與鹽酸混用以免產生劇毒氯氣。" },
+      "Na+|NO2-": { name: "亞硝酸鈉", desc: "香腸與培根的食品保色及防肉毒桿菌添加劑，過量有毒。" },
+      "Na+|SO3_2-": { name: "亞硫酸鈉", desc: "常見還原劑與去氯劑，廣泛用於造紙與食品抗氧化。" },
+      "Na+|S2O3_2-": { name: "硫代硫酸鈉（海波）", desc: "傳統底片定影劑與水族除氯劑，遇酸會析出淡黃色硫沉澱。" },
+      "Na+|O2_2-": { name: "過氧化鈉", desc: "淡黃色固體，由 Na⁺ 與雙聚過氧根 O₂²⁻ 構成（不可約分），能吸收二氧化碳並釋放氧氣，曾用於潛艇供氧。" },
+      "Na+|CH3COO-": { name: "醋酸鈉", desc: "重複使用式結晶暖暖包與緩衝溶液的經典原料。" },
+      "K+|MnO4-": { name: "過錳酸鉀", desc: "深紫色晶體與強氧化劑，溶於水呈鮮豔紫紅色。" },
+      "K+|Cr2O7_2-": { name: "重鉻酸鉀", desc: "亮橘紅色晶體，酸性條件下可將酒精氧化並轉為綠色 Cr³⁺。" },
+      "K+|ClO3-": { name: "氯酸鉀", desc: "強氧化劑，加二氧化錳加熱為實驗室經典製氧法。" },
+      "K+|NO3-": { name: "硝酸鉀（硝石）", desc: "傳統黑火藥氧化劑成分，也是優質氮鉀複合肥料。" },
+      "K+|I-": { name: "碘化鉀", desc: "幫助碘單質溶於水形成碘液，亦用於甲狀腺輻射防護。" },
+      "K+|O2-": { name: "超氧化鉀", desc: "黃色固體，吸收 CO₂ 放出 O₂ 的效率極高，用於太空梭與礦工自救器。" },
+      "K+|FeCN6_4-": { name: "亞鐵氰化鉀（黃血鹽）", desc: "淡黃色結晶，遇 Fe³⁺ 會生成深藍色的「普魯士藍」沉澱。" },
+      "K+|FeCN6_3-": { name: "鐵氰化鉀（赤血鹽）", desc: "暗紅色結晶，可用來檢驗亞鐵離子 Fe²⁺，也是藍曬攝影感光劑。" },
+      "Ca2+|CO3_2-": { name: "碳酸鈣", desc: "大理石、石灰岩、珍珠與貝殼的主要成分，遇酸冒 CO₂ 氣泡。" },
+      "Ca2+|OH-": { name: "氫氧化鈣（熟石灰）", desc: "飽和水溶液即為「澄清石灰水」，通入二氧化碳會變混濁。" },
+      "Ca2+|SO4_2-": { name: "硫酸鈣（石膏）", desc: "廣泛應用於建築建材、骨折固定與豆腐凝固劑。" },
+      "Ca2+|ClO-": { name: "次氯酸鈣（漂白粉）", desc: "固體泳池消毒錠與漂白粉的有效殺菌成分。" },
+      "Ca2+|C2_2-": { name: "碳化鈣（電石）", desc: "遇水劇烈反應產生乙炔氣體（電石氣），曾用於礦燈與水果催熟。" },
+      "Ca2+|PO4_3-": { name: "磷酸鈣", desc: "脊椎動物骨骼與牙齒琺瑯質的主要無機礦物成分。" },
+      "Mg2+|OH-": { name: "氫氧化鎂", desc: "難溶性弱鹼，其懸浮液即為胃藥「鎂乳」。" },
+      "Mg2+|SO4_2-": { name: "硫酸鎂（瀉鹽）", desc: "常用於泡澡舒緩肌肉與實驗室有機溶劑乾燥劑。" },
+      "Ba2+|SO4_2-": { name: "硫酸鋇（鋇餐）", desc: "極難溶於水與酸的白色沉澱，因可阻擋 X 光而用於腸胃顯影。" },
+      "Ag+|Cl-": { name: "氯化銀", desc: "不溶於稀硝酸的白色凝乳狀沉澱，見光緩慢分解變黑。" },
+      "Ag+|NO3-": { name: "硝酸銀", desc: "常用銀鹽試劑，用來檢驗鹵素離子，須裝於棕色瓶避光保存。" },
+      "Fe2+|Cl-": { name: "氯化亞鐵", desc: "水溶液呈淡綠色，暴露於空氣中易被氧化成黃褐色的 FeCl₃。" },
+      "Fe3+|Cl-": { name: "氯化鐵", desc: "水溶液呈黃褐色，常用於蝕刻印刷電路板（PCB）銅箔。" },
+      "Fe2+|SO4_2-": { name: "硫酸亞鐵（綠礬）", desc: "淡藍綠色結晶，為常見補鐵劑原料與還原劑。" },
+      "Fe3+|SO4_2-": { name: "硫酸鐵", desc: "常用於自來水與廢水處理的混凝劑，幫助懸浮物沉降。" },
+      "Fe2+|OH-": { name: "氫氧化亞鐵", desc: "剛生成時為白色絮狀沉澱，隔絕空氣下可觀察到。", reality: { status: "unstable", badge: "⚠️ 極易氧化變色", reason: "暴露於空氣中會立刻被氧氣氧化，迅速由白色→灰綠色→紅褐色氫氧化鐵 Fe(OH)₃！" } },
+      "Fe3+|OH-": { name: "氫氧化鐵", desc: "紅褐色膠狀沉澱，也是鐵鏽水合氧化物的主要色澤來源。" },
+      "Fe2+|S2_2-": { name: "二硫化亞鐵（黃鐵礦）", desc: "閃耀金色金屬光澤的立方體礦物，俗稱「愚人金」。" },
+      "Fe3+|FeCN6_4-": { name: "亞鐵氰化鐵（普魯士藍）", desc: "名畫《神奈川沖浪裏》使用的經典深藍色顏料。" },
+      "Cu+|O2--": { name: "氧化亞銅", desc: "磚紅色沉澱！本氏液檢驗葡萄糖呈陽性時生成的關鍵產物。" },
+      "Cu+|Cl-": { name: "氯化亞銅", desc: "白色微溶固體，潮濕空氣中會氧化變綠，常用作催化劑。" },
+      "Cu+|I-": { name: "碘化亞銅", desc: "白色難溶固體，是 Cu²⁺ 與 I⁻ 發生氧化還原反應後的實際穩定產物。" },
+      "Cu2+|SO4_2-": { name: "硫酸銅", desc: "無水時為白色粉末，吸水後變成鮮豔藍色的五水合硫酸銅（膽礬）。" },
+      "Cu2+|OH-": { name: "氫氧化銅", desc: "天藍色絮狀沉澱，加熱容易脫水分解成黑色的氧化銅 CuO。" },
+      "Cu2+|O2--": { name: "氧化銅", desc: "黑色固體，銅在空氣中灼燒後的產物。" },
+      "Hg2_2+|Cl-": { name: "氯化亞汞（甘汞）", desc: "白色難溶沉澱，由雙聚亞汞離子 Hg₂²⁺ 構成，化學式不可約分！" },
+      "Hg2+|Cl-": { name: "氯化汞（昇汞）", desc: "水溶性極高的劇毒白色結晶，與難溶的甘汞性質截然不同。" },
+      "Sn2+|Cl-": { name: "氯化亞錫", desc: "實驗室常見強還原劑，易水解須加鹽酸保存。" },
+      "Pb2+|I-": { name: "碘化鉛", desc: "難溶於冷水的鮮豔亮黃色結晶，再結晶時會出現閃耀的「黃金雨」現象！" },
+      "NH4+|Cl-": { name: "氯化銨（硇砂）", desc: "乾電池電解質與氮肥成分，氨氣與氯化氫相遇會生成濃白煙。" },
+      "NH4+|NO3-": { name: "硝酸銨", desc: "溶於水強烈吸熱（瞬冷冰敷袋原理），為高氮農業肥料。" },
+      "NH4+|NO2-": { name: "亞硝酸銨", desc: "實驗室可用來溫和加熱製備純氮氣的鹽類。", reality: { status: "unstable", badge: "⚠️ 受熱極不穩定", reason: "微熱或撞擊即會劇烈分解為氮氣與水（NH₄NO₂ → N₂↑ + 2H₂O）。" } },
+      "Al3+|OH-": { name: "氫氧化鋁", desc: "白色膠狀「兩性」氫氧化物，既溶於強酸也溶於強鹼。" },
+      "Zn2+|O2--": { name: "氧化鋅", desc: "白色粉末，廣泛用於物理防曬乳與藥膏。" },
+      "Cu2+|S2--": { name: "硫化銅", desc: "極難溶的黑色沉澱，甚至不溶於一般稀鹽酸或稀硫酸。" }
+    };
+
+    /* ============================================================
+       3. 自然界存在性與穩定性化學診斷引擎
+       ============================================================ */
+    const GRP1 = new Set(["Li+", "Na+", "K+", "Rb+", "Cs+"]);
+    const GRP2 = new Set(["Be2+", "Mg2+", "Ca2+", "Sr2+", "Ba2+"]);
+    const STRONG_OX_CATS = new Set(["Ce4+", "Pb4+", "Mn4+", "Mn3+", "Co3+", "Ni3+", "Au3+", "Tl3+", "Pt4+"]);
+    const STRONG_RED_ANS = new Set(["I-", "S2--", "HS-", "SO3_2-", "HSO3-", "S2O3_2-", "S2O5_2-", "H2PO2-", "HPO3_2-", "I3-"]);
+    const STRONG_RED_CATS = new Set(["Fe2+", "Sn2+", "Cr2+", "Ti2+", "Ti3+", "V2+", "V3+", "Cu+", "Ce3+"]);
+    const STRONG_OX_ANS = new Set(["MnO4-", "Cr2O7_2-", "ClO-", "ClO2-", "ClO3-", "BrO-", "BrO2-", "BrO3-", "BrO4-", "IO-", "IO2-", "IO4-", "FeO4_2-", "S2O8_2-"]);
+    const HIGH_HYDROLYSIS_CATS = new Set(["Al3+", "Fe3+", "Cr3+", "Ga3+", "Sc3+", "Ti3+", "V3+", "Sb3+", "Bi3+", "Au3+", "Tl3+", "Sn4+", "Pb4+", "Pt4+", "Ti4+", "Mn4+", "Ce4+", "Zr4+"]);
+    const CAT4 = new Set(["Sn4+", "Pb4+", "Pt4+", "Ti4+", "Mn4+", "Ce4+", "Zr4+"]);
+
+    function checkChemicalReality(cat, an, preset) {
+      if (preset && preset.reality) return preset.reality;
+      const c = cat.id, a = an.id;
+
+      if (c === "H3O+") {
+        if (a === "OH-" || a === "O2--") {
+          return { status: "nonexistent", badge: "❌ 自然界不存在（立刻中和）", reason: "水合氫離子與氫氧根／氧離子相遇會瞬間質子轉移中和成純水（H₃O⁺ + OH⁻ → 2H₂O），不會形成離子鹽。" };
+        }
+        return { status: "nonexistent", badge: "❌ 自然界不存在固體鹽", reason: "水合氫離子（H₃O⁺）是質子在水中的水合形態，主要存在於酸性水溶液，常溫下無法與此陰離子形成自然界獨立的離子化合物。" };
+      }
+
+      if (a === "OH-") {
+        if (c === "Ag+") return { status: "nonexistent", badge: "❌ 自然界不存在（瞬間脫水）", reason: "氫氧化銀（AgOH）在常溫下無法存在，生成瞬間會立刻脫水變成棕黑色氧化銀沉澱（2AgOH → Ag₂O↓ + H₂O）。" };
+        if (c === "Hg2+") return { status: "nonexistent", badge: "❌ 自然界不存在（瞬間脫水）", reason: "氫氧化汞（Hg(OH)₂）不存在，生成瞬間會立刻脫水變成黃色氧化汞（HgO↓ + H₂O）。" };
+        if (c === "Hg2_2+") return { status: "nonexistent", badge: "❌ 自然界不存在（歧化分解）", reason: "氫氧化亞汞不存在，會立刻歧化並脫水分解為氧化汞、液態金屬汞與水（HgO + Hg + H₂O）。" };
+        if (c === "Cu+") return { status: "nonexistent", badge: "❌ 自然界不存在（瞬間脫水）", reason: "氫氧化亞銅（CuOH）極不穩定，會迅速脫水轉變成磚紅色的氧化亞銅（Cu₂O）。" };
+        if (c === "NH4+") return { status: "unstable", badge: "⚠️ 僅存於水溶液（氨水）", reason: "自然界不存在純固體「氫氧化銨」，氨氣溶於水主要以一水合氨（NH₃·H₂O）分子形式存在，且極易揮發出氨氣。" };
+        if (c === "Au+" || c === "Au3+") return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "金無法形成穩定的簡單離子型氫氧化物，易脫水成水合氧化金或還原成單質金。" };
+      }
+
+      if (c === "Hg2_2+") {
+        if (a === "S2--" || a === "HS-") return { status: "nonexistent", badge: "❌ 自然界不存在（歧化分解）", reason: "硫化亞汞（Hg₂S）不存在！生成瞬間會立刻歧化分解為黑色硫化汞與金屬汞（Hg₂S → HgS↓ + Hg）。" };
+        if (a === "O2--") return { status: "nonexistent", badge: "❌ 自然界不存在（歧化分解）", reason: "氧化亞汞（Hg₂O）在常溫下不存在，會分解為氧化汞與金屬汞的混合物（HgO + Hg）。" };
+        if (a === "CN-") return { status: "nonexistent", badge: "❌ 自然界不存在（歧化分解）", reason: "氰化亞汞不存在，會迅速歧化為氰化汞 Hg(CN)₂ 與金屬汞。" };
+      }
+
+      if (c === "Fe3+" && a === "I-") return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: "碘化鐵（FeI₃）不存在！Fe³⁺ 氧化力強於 I₂，相遇會立刻發生氧化還原反應：2Fe³⁺ + 2I⁻ → 2Fe²⁺ + I₂。" };
+      if (c === "Cu2+" && a === "I-") return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: "碘化銅（CuI₂）不存在！Cu²⁺ 會立刻把 I⁻ 氧化成碘單質，實際生成白色碘化亞銅沉澱：2Cu²⁺ + 4I⁻ → 2CuI↓ + I₂。" };
+      if (c === "Cu2+" && a === "CN-") return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原分解）", reason: "氰化銅（Cu(CN)₂）極不穩定，會迅速分解為白色氰化亞銅 CuCN 與劇毒氰氣 (CN)₂。" };
+      if (c === "Fe3+" && (a === "S2--" || a === "HS-")) return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: "硫化鐵（Fe₂S₃）無法在水中穩定生成，Fe³⁺ 會立刻氧化 S²⁻，實際生成硫化亞鐵與硫單質（2Fe³⁺ + 3S²⁻ → 2FeS↓ + S↓）。" };
+      if (c === "Fe3+" && (a === "SO3_2-" || a === "HSO3-" || a === "S2O3_2-" || a === "S2O5_2-" || a === "H2PO2-")) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: `${cat.name} 具明顯氧化性，遇具還原性的 ${an.name} 會發生氧化還原反應（Fe³⁺ 被還原為 Fe²⁺），無法穩定鍵結成此鹽。` };
+      }
+
+      if (a === "H-") {
+        if (c === "NH4+") return { status: "nonexistent", badge: "❌ 自然界不存在（劇烈放氫）", reason: "銨根的 H⁺ 與氫負離子 H⁻ 會劇烈發生酸鹼中和並放出大量氫氣（NH₄⁺ + H⁻ → NH₃↑ + H₂↑）。" };
+        if (c !== "H+" && !GRP1.has(c) && !GRP2.has(c) && c !== "Al3+") {
+          return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "氫負離子（H⁻）具極強還原性與鹼性，僅能與活潑主族金屬（IA、IIA、Al）形成氫化物，無法與此陽離子穩定形成離子化合物。" };
+        }
+      }
+
+      if (a === "O2-") {
+        if (!new Set(["Na+", "K+", "Rb+", "Cs+", "Ca2+", "Sr2+", "Ba2+"]).has(c)) {
+          return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "超氧根（O₂⁻）極易分解，必須搭配體積大、極化力弱的鹼金屬或重鹼土金屬陽離子（如 K⁺、Rb⁺、Cs⁺、Ba²⁺）才能穩定晶格。" };
+        }
+      }
+      if (a === "O2_2-") {
+        if (!new Set(["H+", "Li+", "Na+", "K+", "Rb+", "Cs+", "Mg2+", "Ca2+", "Sr2+", "Ba2+", "Zn2+", "Cd2+"]).has(c)) {
+          return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "過氧根（O₂²⁻）具強氧化性且易受極化分解，無法與此陽離子形成自然界穩定的離子型過氧化物（多半會分解為普通氧化物並釋出 O₂）。" };
+        }
+      }
+
+      if (STRONG_OX_CATS.has(c) && STRONG_RED_ANS.has(a)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: `${cat.name} 為強氧化劑，而 ${an.name} 為強還原劑，兩者相遇會直接發生劇烈氧化還原反應，無法共存成單一穩定化合物。` };
+      }
+      if (STRONG_RED_CATS.has(c) && STRONG_OX_ANS.has(a)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: `低價還原性陽離子 ${cat.name} 遇強氧化性酸根 ${an.name} 會立刻被氧化成高價態，自然界不存在此化合物。` };
+      }
+
+      if (HIGH_HYDROLYSIS_CATS.has(c) && new Set(["CO3_2-", "HCO3-", "AlO2-", "AlOH4-", "ZnO2_2-", "SnO2_2-"]).has(a)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在（完全雙水解）", reason: `${cat.name} 電荷高、極化力極強，與 ${an.name} 相遇會發生徹底雙水解反應（直接生成氫氧化物沉澱並釋出 CO₂ 氣體），自然界無法分離出此鹽類。` };
+      }
+      if (CAT4.has(c) && new Set(["NO2-", "SO3_2-", "HSO3-", "ClO-", "ClO2-", "BrO-", "IO-", "N2O2_2-", "H2PO2-", "HCOO-", "CH3COO-"]).has(a)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在（易水解／共價化）", reason: `+4 價陽離子極化力過強，在自然界幾乎不會以簡單離子鍵與 ${an.name} 形成穩定鹽類，通常直接水解為水合氧化物。` };
+      }
+      if ((c === "Al3+" || c === "Cr3+") && (a === "S2--" || a === "HS-")) {
+        return { status: "unstable", badge: "⚠️ 僅存於無水狀態（遇水完全水解）", reason: "此硫化物僅能在絕對無水條件下高溫製備，一接觸水就會徹底水解成氫氧化物沉澱與臭雞蛋味的 H₂S 氣體。" };
+      }
+
+      if (c === "NH4+" && new Set(["O2--", "N3--", "P3-", "As3-", "C4-", "C2_2-", "AlO2-", "AlOH4-", "ZnO2_2-", "SnO2_2-", "FeO4_2-"]).has(a)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在（質子轉移）", reason: "銨根離子（NH₄⁺）具弱酸性，遇強鹼性陰離子會立刻發生酸鹼反應放出氨氣（NH₃），無法形成穩定固體化合物。" };
+      }
+
+      if (c === "H+") {
+        if (a === "MnO4_2-") return { status: "nonexistent", badge: "❌ 自然界不存在（立刻歧化）", reason: "錳酸（H₂MnO₄）無法存在！錳酸根一遇酸就會立刻歧化為紫紅色過錳酸根 MnO₄⁻ 與黑色二氧化錳 MnO₂↓。" };
+        if (a === "FeO4_2-") return { status: "nonexistent", badge: "❌ 自然界不存在（劇烈放氧）", reason: "高鐵酸（H₂FeO₄）不存在，高鐵酸根酸化會立刻分解為 Fe³⁺ 與大量氧氣。" };
+        if (a === "S2O3_2-") return { status: "nonexistent", badge: "❌ 自然界不存在（立刻分解）", reason: "硫代硫酸（H₂S₂O₃）極不穩定無法分離，酸化瞬間即分解為黃色硫沉澱、二氧化硫氣體與水（S↓ + SO₂↑ + H₂O）。" };
+        if (a === "S2O5_2-") return { status: "nonexistent", badge: "❌ 自然界不存在（立刻分解）", reason: "焦亞硫酸不存在，遇水與酸即轉化為亞硫酸並放出 SO₂ 氣體。" };
+        if (a === "AlO2-" || a === "AlOH4-" || a === "ZnO2_2-" || a === "SnO2_2-") {
+          return { status: "nonexistent", badge: "❌ 自然界不存在（酸化沉澱）", reason: "兩性金屬酸根遇 H⁺ 會直接中和生成對應的白色氫氧化物沉澱（如 Al(OH)₃↓、Zn(OH)₂↓），並非此種鹽類。" };
+        }
+        if (a === "BrO2-" || a === "IO2-") return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "亞溴酸／亞碘酸在自然界極度不穩定，幾乎瞬間歧化分解。" };
+        if (new Set(["ClO2-", "BrO-", "IO-", "N2O2_2-", "S2_2-"]).has(a)) {
+          return { status: "unstable", badge: "⚠️ 極不穩定／僅存於低溫稀溶液", reason: "此類酸無法在常溫下長期保存，極易自行分解或歧化。" };
+        }
+      }
+
+      if (a === "C4-" && !new Set(["H+", "Be2+", "Al3+"]).has(c)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "離子型碳化物（甲烷化物 C⁴⁻）極為罕見，已知穩定的主要僅有碳化鋁（Al₄C₃）與碳化鈹（Be₂C）。" };
+      }
+      if (a === "C2_2-" && !new Set(["H+", "Li+", "Na+", "K+", "Rb+", "Cs+", "Be2+", "Mg2+", "Ca2+", "Sr2+", "Ba2+", "Cu+", "Ag+"]).has(c)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "碳化二離子（乙炔化物）主要僅與鹼金屬、鹼土金屬及 Cu⁺、Ag⁺ 形成化合物，自然界不存在此組合。" };
+      }
+      if (a === "I3-" && !new Set(["K+", "Rb+", "Cs+", "NH4+", "Tl+"]).has(c)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在固體鹽", reason: "三碘離子（I₃⁻）體積龐大且易分解出 I₂，必須搭配大尺寸單價陽離子（如 K⁺、Rb⁺、Cs⁺、NH₄⁺）才能形成穩定晶體。" };
+      }
+      if (a === "FeO4_2-" && !new Set(["Na+", "K+", "Rb+", "Cs+", "Ca2+", "Sr2+", "Ba2+"]).has(c)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "高鐵酸根（FeO₄²⁻）具超強氧化性，僅能與鹼金屬及部分鹼土金屬形成固體鹽，遇其他陽離子易劇烈分解。" };
+      }
+      if (a === "BrO2-" || a === "IO2-") {
+        if (!new Set(["Na+", "K+", "Ba2+", "Ca2+"]).has(c)) {
+          return { status: "nonexistent", badge: "❌ 自然界不存在", reason: `${an.name} 本身極度不穩定，自然界幾乎不存在對應的穩定鹽類。` };
+        }
+        return { status: "unstable", badge: "⚠️ 極不穩定／易歧化", reason: `${an.name} 鹽類在常溫下易緩慢歧化為對應的鹵化物與鹵酸鹽。` };
+      }
+
+      if ((c === "Au+" || c === "Au3+") && !new Set(["F-", "Cl-", "Br-", "I-", "CN-", "SCN-", "O2--", "S2--", "Se2-", "Te2-"]).has(a)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "金的化學性質極惰性，自然界與實驗室皆不形成此類簡單含氧酸離子鹽。" };
+      }
+      if (c === "Cu+" && new Set(["NO3-", "NO2-", "SO4_2-", "ClO3-", "ClO4-", "CO3_2-", "HCO3-", "PO4_3-", "CH3COO-", "HCOO-", "C2O4_2-"]).has(a)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在（易歧化）", reason: "亞銅離子（Cu⁺）在水中極易歧化為 Cu²⁺ 與單質銅（2Cu⁺ → Cu²⁺ + Cu），僅在形成難溶化合物（如 CuCl、CuI、Cu₂O、Cu₂S、CuCN）時才穩定存在。" };
+      }
+      if (new Set(["Co3+", "Ni3+", "Mn3+"]).has(c) && !new Set(["F-", "O2--", "SO4_2-"]).has(a)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在（極強氧化）", reason: `未配位的簡單 ${cat.name} 具超強氧化力，會直接氧化陰離子或水分子，無法形成此類常見簡單鹽。` };
+      }
+      if ((c === "Ti2+" || c === "V2+") && !new Set(["F-", "Cl-", "Br-", "I-", "O2--", "S2--"]).has(a)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在（極強還原）", reason: `${cat.name} 是極強還原劑，會直接還原水或含氧酸根並放出氫氣，僅能以無水鹵化物或氧化物形態存在。` };
+      }
+      if ((c === "AgNH32+" || c === "CuNH34_2+") && new Set(["S2--", "HS-", "CN-", "H-", "O2--", "O2_2-", "O2-", "N3--", "P3-", "As3-", "C4-", "C2_2-"]).has(a)) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在（錯離子破壞）", reason: `${an.name} 會破壞 ${cat.name} 的氨配位結構，直接生成更難溶的沉澱（如 Ag₂S、CuS）或發生副反應。` };
+      }
+      if (new Set(["N3--", "P3-", "As3-"]).has(a) && (cat.isComplex || cat.multiWrap || c === "Au+" || c === "Au3+" || c === "Pt2+" || c === "Pt4+")) {
+        return { status: "nonexistent", badge: "❌ 自然界不存在", reason: `${an.name} 無法與多原子陽離子或惰性貴金屬形成穩定離子化合物。` };
+      }
+
+      return { status: "stable", badge: "✅ 自然界真實存在", reason: "" };
+    }
+
+    /* ============================================================
+       4. 挑戰題庫
+       ============================================================ */
+    const CHALLENGES = {
+      basic: [
+        { cat: "Na+", an: "Cl-", hint: "廚房裡最常見的食鹽" },
+        { cat: "H+", an: "HS-", hint: "臭雞蛋味的硫化氫（注意氫原子會合併為 H₂S！）" },
+        { cat: "Ca2+", an: "CO3_2-", hint: "大理石與貝殼的主要成分" },
+        { cat: "Na+", an: "HCO3-", hint: "烘焙用的小蘇打粉" },
+        { cat: "Mg2+", an: "OH-", hint: "胃藥「鎂乳」的主要成分（電荷比 1:2）" },
+        { cat: "Al3+", an: "O2--", hint: "紅寶石與藍寶石的基底成分（+3 與 -2）" },
+        { cat: "NH4+", an: "SO4_2-", hint: "常見氮肥，需用到多原子陽離子括號" },
+        { cat: "Ba2+", an: "SO4_2-", hint: "醫院照腸胃 X 光喝的「鋇餐」" }
+      ],
+      sub: [
+        { cat: "Fe2+", an: "Cl-", hint: "水溶液呈淡綠色，鐵為較低價 +2" },
+        { cat: "Fe2+", an: "SO4_2-", hint: "俗稱「綠礬」，含亞鐵離子" },
+        { cat: "Cu+", an: "O2--", hint: "檢驗葡萄糖時產生的磚紅色沉澱（亞銅）" },
+        { cat: "Hg2_2+", an: "Cl-", hint: "俗稱「甘汞」，由雙聚亞汞離子構成！" },
+        { cat: "Na+", an: "NO2-", hint: "香腸培根中的保色劑「亞硝酸鈉」" },
+        { cat: "Na+", an: "ClO-", hint: "家用漂白水有效成分「次氯酸鈉」" },
+        { cat: "Na+", an: "SO3_2-", hint: "具還原力的「亞硫酸鈉」" },
+        { cat: "Sn2+", an: "Cl-", hint: "強還原劑「氯化亞錫」" },
+        { cat: "K+", an: "FeCN6_4-", hint: "俗稱「黃血鹽」，含亞鐵氰化根" }
+      ],
+      adv: [
+        { cat: "Fe3+", an: "FeCN6_4-", hint: "名畫《神奈川沖浪裏》的深藍顏料「普魯士藍」" },
+        { cat: "Na+", an: "O2_2-", hint: "潛艇用供氧劑「過氧化鈉」（搜尋 O2(2-) 或 過氧根）" },
+        { cat: "Ca2+", an: "CH3COO-", hint: "「醋酸鈣」，記得有機酸根寫在前面" },
+        { cat: "Ca2+", an: "PO4_3-", hint: "骨骼與牙齒的主要成分（+2 與 -3）" },
+        { cat: "K+", an: "Cr2O7_2-", hint: "橘紅色強氧化劑「重鉻酸鉀」" },
+        { cat: "K+", an: "MnO4-", hint: "紫紅色強氧化劑「過錳酸鉀」" },
+        { cat: "Fe2+", an: "S2_2-", hint: "閃亮如金的「愚人金」黃鐵礦（亞鐵 + 二硫）" },
+        { cat: "Pb2+", an: "I-", hint: "冷卻時閃耀「黃金雨」結晶的碘化鉛" }
+      ]
+    };
+
+    /* ============================================================
+       5. 狀態與化學式合併／命名引擎
+       ============================================================ */
+    const state = {
+      chamber: [],
+      catFilter: "all",
+      anFilter: "all",
+      catQuery: "",
+      anQuery: "",
+      soundOn: true,
+      mode: "free",
+      tier: "basic",
+      currentChallenge: null,
+      score: 0,
+      streak: 0,
+      dex: JSON.parse(localStorage.getItem("ion_lab_dex_v3") || "{}")
+    };
+
+    let uidSeq = 1;
+    const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+
+    function toSubHTML(str) {
+      return str.replace(/(\d+)/g, "<sub>$1</sub>");
+    }
+
+    function chargeToSup(ch) {
+      const abs = Math.abs(ch);
+      const sign = ch > 0 ? "+" : "−";
+      return abs === 1 ? sign : `${abs}${sign}`;
+    }
+
+    function ionSymbolHTML(ion) {
+      return `${toSubHTML(ion.sym)}<sup>${chargeToSup(ion.charge)}</sup>`;
+    }
+
+    // 智慧正規化搜尋字串（支援上下標字元、全形符號、括號電荷如 O2(2-) / O₂²⁻ / Fe2+）
+    function normalizeSearchText(str) {
+      const map = {
+        "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9",
+        "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9",
+        "⁺":"+","⁻":"-","−":"-","－":"-","＋":"+","（":"(","）":")"
+      };
+      return str.replace(/[₀-₉⁰-⁹⁺⁻−－＋（）]/g, ch => map[ch] || ch).trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function buildCompound(cat, an, rawCatN, rawAnN) {
+      const g = gcd(rawCatN, rawAnN);
+      const cN = rawCatN / g;
+      const aN = rawAnN / g;
+      const pairKey = `${cat.id}|${an.id}`;
+      const preset = COMPOUND_DB[pairKey];
+      const reality = checkChemicalReality(cat, an, preset);
+
+      let rawFormula = "";
+      if (preset && preset.formula) {
+        rawFormula = preset.formula;
+      } else if (cat.id === "H+" && !an.organicFirst && /^H(\d*)(?=[A-Z]|$)(.*)$/.test(an.sym)) {
+        const m = an.sym.match(/^H(\d*)(?=[A-Z]|$)(.*)$/);
+        const anHCount = m[1] ? parseInt(m[1], 10) : 1;
+        const rest = m[2];
+        const totalH = cN + anHCount * aN;
+        rawFormula = `H${totalH > 1 ? totalH : ""}${rest}`;
+      } else {
+        const formatPart = (ion, count) => {
+          if (count === 1) return ion.sym;
+          if (ion.isComplex) return `${ion.sym}${count}`;
+          if (ion.multiWrap) return `(${ion.sym})${count}`;
+          return `${ion.sym}${count}`;
+        };
+        rawFormula = an.organicFirst
+          ? formatPart(an, aN) + formatPart(cat, cN)
+          : formatPart(cat, cN) + formatPart(an, aN);
+      }
+
+      let zhName = "";
+      if (preset && preset.name) {
+        zhName = preset.name;
+      } else if (cat.id === "H+") {
+        if (an.isAcid) zhName = an.prefix;
+        else if (an.prefix.endsWith("氫")) zhName = an.prefix.replace(/氫$/, "");
+        else zhName = `${an.prefix}氫`;
+      } else {
+        zhName = `${an.prefix}${cat.stem}`;
+      }
+
+      const iupacName = cat.iupac ? `${an.prefix}${cat.iupac}` : "";
+
+      let desc = "";
+      if (preset && preset.desc) {
+        desc = preset.desc;
+      } else if (reality.status === "nonexistent") {
+        desc = `雖然 ${cN} 個 ${cat.name} 與 ${aN} 個 ${an.name} 在數學上可達到電荷平衡，但這只是一個理論組合，無法在自然界形成此化合物。`;
+      } else {
+        const subNote = (cat.isSub || an.isSub)
+          ? "本化合物包含「亞／次」低價離子，中心原子處於較低氧化態。"
+          : "正負離子透過靜電引力形成電中性離子鍵結。";
+        desc = `由 ${cN} 個 ${cat.name}（${chargeToSup(cat.charge)}）與 ${aN} 個 ${an.name}（${chargeToSup(an.charge)}）依最簡整數比 ${cN} : ${aN} 結合而成。${subNote}`;
+      }
+
+      return {
+        dexKey: rawFormula,
+        formulaHTML: toSubHTML(rawFormula),
+        rawFormula,
+        zhName,
+        iupacName,
+        desc,
+        cN,
+        aN,
+        simplified: g > 1,
+        reality
+      };
+    }
+
+    /* ============================================================
+       6. Web Audio 音效 & 粒子火花
+       ============================================================ */
+    let audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur = 0.11, type = "sine", vol = 0.08, delay = 0) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudio();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+
+    function playSuccessChord() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.34, "triangle", 0.075, i * 0.06));
+    }
+    function playWarnChord() {
+      [440, 523.25, 493.88].forEach((f, i) => playTone(f, 0.22, "triangle", 0.06, i * 0.07));
+    }
+    function playInvalidTone() {
+      playTone(240, 0.16, "sawtooth", 0.06, 0);
+      playTone(185, 0.24, "sawtooth", 0.06, 0.12);
+    }
+
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let sparks = [];
+
+    function resizeCanvas() {
+      const rect = fxCanvas.parentElement.getBoundingClientRect();
+      fxCanvas.width = rect.width;
+      fxCanvas.height = rect.height;
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function burstSparks(palette) {
+      resizeCanvas();
+      const cx = fxCanvas.width / 2;
+      const cy = fxCanvas.height / 2;
+      const colors = palette || ["#10b981", "#0284c7", "#ea580c", "#f59e0b", "#ec4899"];
+      for (let i = 0; i < 38; i++) {
+        const angle = (Math.PI * 2 * i) / 38 + Math.random() * 0.2;
+        const speed = 1.8 + Math.random() * 4.2;
+        sparks.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, r: 2.5 + Math.random() * 3, alpha: 1, color: colors[i % colors.length] });
+      }
+      requestAnimationFrame(tickSparks);
+    }
+
+    function tickSparks() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      sparks = sparks.filter(s => s.alpha > 0.02);
+      for (const s of sparks) {
+        s.x += s.vx; s.y += s.vy; s.vx *= 0.96; s.vy *= 0.96; s.alpha -= 0.025;
+        fxCtx.globalAlpha = s.alpha;
+        fxCtx.fillStyle = s.color;
+        fxCtx.beginPath();
+        fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+      fxCtx.globalAlpha = 1;
+      if (sparks.length > 0) requestAnimationFrame(tickSparks);
+    }
+
+    /* ============================================================
+       7. 清單渲染與智慧搜尋
+       ============================================================ */
+    const CAT_FILTERS = [
+      { key: "all", label: "全部" },
+      { key: "sub", label: "★ 亞離子" },
+      { key: "1", label: "+1" },
+      { key: "2", label: "+2" },
+      { key: "3", label: "+3" },
+      { key: "4", label: "+4" },
+      { key: "poly", label: "多原子/錯離子" }
+    ];
+
+    const AN_FILTERS = [
+      { key: "all", label: "全部" },
+      { key: "sub", label: "★ 亞/次酸根" },
+      { key: "-1", label: "-1 常見" },
+      { key: "-2", label: "-2 常見" },
+      { key: "oxy", label: "含氧酸根" },
+      { key: "-34", label: "-3 / -4" },
+      { key: "complex", label: "錯離子/有機" }
+    ];
+
+    function renderFilters() {
+      const cf = document.getElementById("catFilters");
+      cf.innerHTML = CAT_FILTERS.map(f =>
+        `<button class="pill ${state.catFilter === f.key ? "active-cat" : ""}" data-cf="${f.key}">${f.label}</button>`
+      ).join("");
+      cf.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => { state.catFilter = btn.dataset.cf; renderFilters(); renderIonLists(); };
+      });
+
+      const af = document.getElementById("anFilters");
+      af.innerHTML = AN_FILTERS.map(f =>
+        `<button class="pill ${state.anFilter === f.key ? "active-an" : ""}" data-af="${f.key}">${f.label}</button>`
+      ).join("");
+      af.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => { state.anFilter = btn.dataset.af; renderFilters(); renderIonLists(); };
+      });
+    }
+
+    function filterList(list, filterKey, query) {
+      const q = normalizeSearchText(query);
+      const qClean = q.replace(/[()^]/g, "");
+      return list.filter(ion => {
+        const passFilter = filterKey === "all" ? true : filterKey === "sub" ? !!ion.isSub : ion.cat === filterKey;
+        if (!passFilter) return false;
+        if (!q) return true;
+        const chAbs = Math.abs(ion.charge);
+        const sign = ion.charge > 0 ? "+" : "-";
+        const fullForms = [
+          `${ion.sym}${chAbs}${sign}`,
+          `${ion.sym}${sign}${chAbs}`,
+          `${ion.sym}(${chAbs}${sign})`,
+          `${ion.sym}(${sign}${chAbs})`,
+          chAbs === 1 ? `${ion.sym}${sign}` : "",
+          chAbs === 1 ? `${ion.sym}(${sign})` : ""
+        ].join(" ").toLowerCase();
+        return (
+          ion.name.toLowerCase().includes(q) ||
+          ion.sym.toLowerCase().includes(q) ||
+          (ion.prefix && ion.prefix.toLowerCase().includes(q)) ||
+          (ion.iupac && ion.iupac.toLowerCase().includes(q)) ||
+          (ion.pair && normalizeSearchText(ion.pair).includes(qClean)) ||
+          fullForms.includes(q) ||
+          fullForms.replace(/[()]/g, "").includes(qClean)
+        );
+      });
+    }
+
+    function createIonCardHTML(ion, type) {
+      const subBadge = ion.isSub ? `<span class="sub-tag">${type === "cation" ? "★ 亞離子" : "★ 亞/次"}</span>` : "";
+      const hint = ion.pair ? `<div class="ion-hint">${ion.pair}</div>` : (ion.iupac ? `<div class="ion-hint">${ion.iupac}</div>` : "");
+      return `
+        <div class="ion-card ${type}" draggable="true" data-type="${type}" data-id="${ion.id}">
+          <div class="ion-top">
+            <div class="ion-sym">${ionSymbolHTML(ion)}</div>
+            <span class="ion-charge-pill">${chargeToSup(ion.charge)}</span>
+          </div>
+          <div class="ion-name">${ion.name}</div>
+          ${subBadge}
+          ${hint}
+        </div>
+      `;
+    }
+
+    function renderIonLists() {
+      const cats = filterList(CATIONS, state.catFilter, state.catQuery);
+      const ans = filterList(ANIONS, state.anFilter, state.anQuery);
+      document.getElementById("catTotalCount").textContent = `${cats.length} / ${CATIONS.length} 種`;
+      document.getElementById("anTotalCount").textContent = `${ans.length} / ${ANIONS.length} 種`;
+
+      document.getElementById("catList").innerHTML = cats.map(i => createIonCardHTML(i, "cation")).join("") ||
+        `<div style="grid-column:1/-1;color:var(--text-sub);text-align:center;padding:18px;font-size:0.84rem;">找不到符合的正離子（試著切換分類為「全部」）</div>`;
+      document.getElementById("anList").innerHTML = ans.map(i => createIonCardHTML(i, "anion")).join("") ||
+        `<div style="grid-column:1/-1;color:var(--text-sub);text-align:center;padding:18px;font-size:0.84rem;">找不到符合的負離子（試著切換分類為「全部」）</div>`;
+
+      document.querySelectorAll(".ion-card").forEach(card => {
+        card.onclick = () => addIon(card.dataset.type, card.dataset.id);
+        card.ondragstart = (e) => e.dataTransfer.setData("text/plain", JSON.stringify({ type: card.dataset.type, id: card.dataset.id }));
+      });
+    }
+
+    function findIon(type, id) {
+      return (type === "cation" ? CATIONS : ANIONS).find(x => x.id === id);
+    }
+
+    function addIon(type, id) {
+      if (state.chamber.length >= 16) { playTone(220, 0.14, "sawtooth", 0.06); return; }
+      const ion = findIon(type, id);
+      if (!ion) return;
+      state.chamber.push({ uid: uidSeq++, type, ion });
+      playTone(type === "cation" ? 560 : 410, 0.09, "sine", 0.07);
+      evaluateChamber();
+    }
+
+    function removeIon(uid) {
+      state.chamber = state.chamber.filter(item => item.uid !== uid);
+      playTone(300, 0.07, "sine", 0.05);
+      evaluateChamber();
+    }
+
+    function evaluateChamber() {
+      const wrap = document.getElementById("particlesWrap");
+      const emptyEl = document.getElementById("chamberEmpty");
+      const chamberEl = document.getElementById("chamber");
+      const beam = document.getElementById("scaleBeam");
+      const netEl = document.getElementById("netStatus");
+      const resultCard = document.getElementById("resultCard");
+
+      emptyEl.style.display = state.chamber.length === 0 ? "block" : "none";
+      wrap.innerHTML = state.chamber.map(item => `
+        <div class="ion-orb ${item.type}" data-uid="${item.uid}" title="點擊移除 ${item.ion.name}">
+          <div class="orb-sym">${toSubHTML(item.ion.sym)}</div>
+          <div class="orb-ch">${chargeToSup(item.ion.charge)}</div>
+        </div>
+      `).join("");
+      wrap.querySelectorAll(".ion-orb").forEach(orb => {
+        orb.onclick = () => removeIon(Number(orb.dataset.uid));
+      });
+
+      let pos = 0, neg = 0;
+      const catMap = new Map(), anMap = new Map();
+      for (const item of state.chamber) {
+        if (item.type === "cation") { pos += item.ion.charge; catMap.set(item.ion.id, (catMap.get(item.ion.id) || 0) + 1); }
+        else { neg += item.ion.charge; anMap.set(item.ion.id, (anMap.get(item.ion.id) || 0) + 1); }
+      }
+      const net = pos + neg;
+      document.getElementById("posChargeDisplay").textContent = `+${pos}`;
+      document.getElementById("negChargeDisplay").textContent = `${neg}`;
+      beam.style.transform = `rotate(${Math.max(-18, Math.min(18, -net * 3.5))}deg)`;
+
+      chamberEl.classList.remove("bonded", "bonded-unstable", "bonded-invalid");
+      resultCard.classList.remove("success", "unstable", "invalid");
+
+      if (state.chamber.length === 0) {
+        netEl.className = "net-status";
+        netEl.textContent = "尚未加入離子";
+        resultCard.innerHTML = `<div class="result-desc" style="color:var(--text-sub);">請由左側加入正離子、右側加入負離子，讓天平恢復水平（淨電荷 = 0）。</div>`;
+        return;
+      }
+
+      if (catMap.size === 0 || anMap.size === 0) {
+        netEl.className = "net-status unbalanced";
+        netEl.textContent = `淨電荷：${net > 0 ? "+" : ""}${net}`;
+        resultCard.innerHTML = `<div class="result-desc">目前只有單一極性離子，請再加入<strong>${catMap.size === 0 ? "左側正離子" : "右側負離子"}</strong>進行中和！</div>`;
+        return;
+      }
+
+      if (catMap.size > 1 || anMap.size > 1) {
+        netEl.className = net === 0 ? "net-status balanced" : "net-status unbalanced";
+        netEl.textContent = net === 0 ? "電中性（複鹽混合）" : `淨電荷：${net > 0 ? "+" : ""}${net}`;
+        resultCard.innerHTML = `<div class="result-desc">反應艙中同時有超過 1 種正離子或負離子（屬於<strong>複鹽混合系統</strong>）。若要檢驗標準二元化合物，請保留單一正離子與單一負離子種類。</div>`;
+        return;
+      }
+
+      if (net !== 0) {
+        netEl.className = "net-status unbalanced";
+        netEl.textContent = `未平衡（淨電荷 ${net > 0 ? "+" : ""}${net}）`;
+        const advice = net > 0
+          ? `正電荷多出 <strong>+${net}</strong>，請再加入右側負離子（或點「⚖️ 一鍵配平」）。`
+          : `負電荷多出 <strong>${net}</strong>，請再加入左側正離子（或點「⚖️ 一鍵配平」）。`;
+        resultCard.innerHTML = `<div class="result-desc">${advice}</div>`;
+        return;
+      }
+
+      const [catId, rawCatN] = [...catMap.entries()][0];
+      const [anId, rawAnN] = [...anMap.entries()][0];
+      const cat = findIon("cation", catId);
+      const an = findIon("anion", anId);
+      const comp = buildCompound(cat, an, rawCatN, rawAnN);
+      const status = comp.reality.status;
+
+      if (status === "stable") {
+        chamberEl.classList.add("bonded");
+        resultCard.classList.add("success");
+        netEl.className = "net-status balanced";
+        netEl.textContent = "✨ 電中性達成！真實化合物鍵結成功";
+        playSuccessChord();
+        burstSparks();
+      } else if (status === "unstable") {
+        chamberEl.classList.add("bonded-unstable");
+        resultCard.classList.add("unstable");
+        netEl.className = "net-status unbalanced";
+        netEl.textContent = "⚠️ 電中性達成（但此物質極不穩定）";
+        playWarnChord();
+        burstSparks(["#f59e0b", "#d97706", "#ea580c"]);
+      } else {
+        chamberEl.classList.add("bonded-invalid");
+        resultCard.classList.add("invalid");
+        netEl.className = "net-status invalid";
+        netEl.textContent = "❌ 電中性僅為理論，自然界不存在";
+        playInvalidTone();
+      }
+
+      if (status !== "nonexistent" && !state.dex[comp.dexKey]) {
+        state.dex[comp.dexKey] = {
+          catId, anId,
+          formulaHTML: comp.formulaHTML,
+          zhName: comp.zhName,
+          iupacName: comp.iupacName,
+          unstable: status === "unstable"
+        };
+        localStorage.setItem("ion_lab_dex_v3", JSON.stringify(state.dex));
+        updateDexCount();
+      }
+
+      let challengeNotice = "";
+      if (state.mode === "challenge" && state.currentChallenge) {
+        if (state.currentChallenge.cat === catId && state.currentChallenge.an === anId) {
+          state.score += 100;
+          state.streak += 1;
+          document.getElementById("scoreVal").textContent = state.score;
+          document.getElementById("streakVal").textContent = state.streak;
+          challengeNotice = `<div style="color:#047857;font-weight:800;font-size:0.9rem;">🎉 挑戰成功！+100 分，2 秒後進入下一題...</div>`;
+          setTimeout(() => { if (state.mode === "challenge") nextChallenge(); }, 2000);
+        } else {
+          challengeNotice = `<div style="color:#be123c;font-weight:600;font-size:0.84rem;">這不是目前挑戰題的目標化合物喔！</div>`;
+        }
+      }
+
+      const reasonBlock = comp.reality.reason
+        ? `<div class="reality-note"><strong>化學實況：</strong>${comp.reality.reason}</div>`
+        : "";
+      const notSavedNote = status === "nonexistent"
+        ? `<span style="color:#be123c;font-weight:600;">・未收錄至真實圖鑑</span>`
+        : "";
+
+      resultCard.innerHTML = `
+        ${challengeNotice}
+        <div class="status-row">
+          <span class="status-pill ${status}">${comp.reality.badge}</span>
+          ${comp.iupacName && status !== "nonexistent" ? `<span class="iupac-tag">IUPAC：${comp.iupacName}</span>` : ""}
+        </div>
+        <div class="result-top">
+          <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;">
+            <span class="formula-big">${comp.formulaHTML}</span>
+            <span class="compound-name">${status === "nonexistent" ? `理論命名：${comp.zhName}` : comp.zhName}</span>
+          </div>
+        </div>
+        ${reasonBlock}
+        <div class="result-desc">${comp.desc}</div>
+        <div class="result-meta">
+          <span>陽離子：${cat.name} (${ionSymbolHTML(cat)})</span>
+          <span>陰離子：${an.name} (${ionSymbolHTML(an)})</span>
+          <span>最簡比例：${comp.cN} : ${comp.aN}${comp.simplified ? `（已由 ${rawCatN}:${rawAnN} 化簡）` : ""}</span>
+          ${notSavedNote}
+        </div>
+      `;
+    }
+
+    document.getElementById("btnAutoBalance").onclick = () => {
+      const cats = [...new Set(state.chamber.filter(x => x.type === "cation").map(x => x.ion.id))];
+      const ans = [...new Set(state.chamber.filter(x => x.type === "anion").map(x => x.ion.id))];
+      if (cats.length !== 1 || ans.length !== 1) { playTone(210, 0.16, "sawtooth", 0.06); return; }
+      const cat = findIon("cation", cats[0]);
+      const an = findIon("anion", ans[0]);
+      const aAbs = Math.abs(an.charge);
+      const g = gcd(cat.charge, aAbs);
+      state.chamber = [];
+      for (let i = 0; i < aAbs / g; i++) state.chamber.push({ uid: uidSeq++, type: "cation", ion: cat });
+      for (let i = 0; i < cat.charge / g; i++) state.chamber.push({ uid: uidSeq++, type: "anion", ion: an });
+      evaluateChamber();
+    };
+
+    document.getElementById("btnClear").onclick = () => {
+      state.chamber = [];
+      playTone(260, 0.08, "sine", 0.05);
+      evaluateChamber();
+    };
+
+    const chamberEl = document.getElementById("chamber");
+    chamberEl.ondragover = (e) => { e.preventDefault(); chamberEl.classList.add("drag-over"); };
+    chamberEl.ondragleave = () => chamberEl.classList.remove("drag-over");
+    chamberEl.ondrop = (e) => {
+      e.preventDefault();
+      chamberEl.classList.remove("drag-over");
+      try {
+        const data = JSON.parse(e.dataTransfer.getData("text/plain"));
+        if (data.type && data.id) addIon(data.type, data.id);
+      } catch (err) {}
+    };
+
+    /* ============================================================
+       8. 挑戰模式、圖鑑與彈窗
+       ============================================================ */
+    function nextChallenge() {
+      const pool = CHALLENGES[state.tier];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      state.currentChallenge = pick;
+      const cat = findIon("cation", pick.cat);
+      const an = findIon("anion", pick.an);
+      const g = gcd(cat.charge, Math.abs(an.charge));
+      const preview = buildCompound(cat, an, Math.abs(an.charge) / g, cat.charge / g);
+      document.getElementById("challengeTarget").textContent = `目標：${preview.zhName}${preview.iupacName ? `（${preview.iupacName}）` : ""}`;
+      document.getElementById("challengeHint").textContent = `提示：${pick.hint}`;
+      state.chamber = [];
+      evaluateChamber();
+    }
+
+    document.getElementById("btnFreeMode").onclick = () => {
+      state.mode = "free";
+      document.getElementById("btnFreeMode").classList.add("active");
+      document.getElementById("btnChallengeMode").classList.remove("active");
+      document.getElementById("challengeBar").classList.remove("show");
+    };
+
+    document.getElementById("btnChallengeMode").onclick = () => {
+      state.mode = "challenge";
+      document.getElementById("btnChallengeMode").classList.add("active");
+      document.getElementById("btnFreeMode").classList.remove("active");
+      document.getElementById("challengeBar").classList.add("show");
+      nextChallenge();
+    };
+
+    document.getElementById("btnSkipChallenge").onclick = () => {
+      state.streak = 0;
+      document.getElementById("streakVal").textContent = 0;
+      nextChallenge();
+    };
+
+    document.querySelectorAll("#challengeTierBtns button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#challengeTierBtns button").forEach(b => b.classList.remove("active-an"));
+        btn.classList.add("active-an");
+        state.tier = btn.dataset.tier;
+        nextChallenge();
+      };
+    });
+
+    function updateDexCount() {
+      document.getElementById("dexCount").textContent = Object.keys(state.dex).length;
+    }
+
+    function renderDex() {
+      const entries = Object.values(state.dex);
+      document.getElementById("dexEmpty").style.display = entries.length ? "none" : "block";
+      const grid = document.getElementById("dexGrid");
+      grid.innerHTML = entries.map(item => `
+        <div class="dex-item" data-cat="${item.catId}" data-an="${item.anId}">
+          <div class="dex-formula">${item.formulaHTML} ${item.unstable ? `<span style="font-size:0.75rem;color:#d97706;">⚠️</span>` : ""}</div>
+          <div class="dex-name">${item.zhName}</div>
+          ${item.iupacName ? `<div class="dex-iupac">IUPAC：${item.iupacName}</div>` : ""}
+        </div>
+      `).join("");
+      grid.querySelectorAll(".dex-item").forEach(card => {
+        card.onclick = () => {
+          const cat = findIon("cation", card.dataset.cat);
+          const an = findIon("anion", card.dataset.an);
+          if (!cat || !an) return;
+          const g = gcd(cat.charge, Math.abs(an.charge));
+          state.chamber = [];
+          for (let i = 0; i < Math.abs(an.charge) / g; i++) state.chamber.push({ uid: uidSeq++, type: "cation", ion: cat });
+          for (let i = 0; i < cat.charge / g; i++) state.chamber.push({ uid: uidSeq++, type: "anion", ion: an });
+          document.getElementById("dexModal").classList.remove("open");
+          evaluateChamber();
+        };
+      });
+    }
+
+    document.getElementById("btnGuide").onclick = () => document.getElementById("guideModal").classList.add("open");
+    document.getElementById("btnDex").onclick = () => { renderDex(); document.getElementById("dexModal").classList.add("open"); };
+    document.getElementById("btnResetDex").onclick = () => {
+      state.dex = {};
+      localStorage.removeItem("ion_lab_dex_v3");
+      updateDexCount();
+      renderDex();
+    };
+    document.getElementById("btnSound").onclick = (e) => {
+      state.soundOn = !state.soundOn;
+      e.target.textContent = state.soundOn ? "🔊 音效開" : "🔇 音效關";
+    };
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove("open");
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(bg => {
+      bg.onclick = (e) => { if (e.target === bg) bg.classList.remove("open"); };
+    });
+
+    document.getElementById("catSearch").oninput = (e) => { state.catQuery = e.target.value; renderIonLists(); };
+    document.getElementById("anSearch").oninput = (e) => { state.anQuery = e.target.value; renderIonLists(); };
+
+    renderFilters();
+    renderIonLists();
+    updateDexCount();
+    resizeCanvas();
+  </script>
+</body>
+</html>
