@@ -7,20 +7,29 @@
   <style>
     :root {
       --bg-0: #FDFFE7;
-      --bg-soft: #f7fad8;
-      --panel: rgba(255, 255, 255, 0.88);
+      --bg-soft: #f5f8d6;
+      --panel: rgba(255, 255, 255, 0.9);
       --card-bg: #ffffff;
       --border: rgba(30, 41, 59, 0.14);
       --text-main: #1e293b;
       --text-sub: #64748b;
-      --cat-1: #ea580c;
-      --cat-soft: #fff7ed;
-      --cat-border: #fdba74;
-      --cat-glow: rgba(234, 88, 12, 0.25);
-      --an-1: #0284c7;
-      --an-soft: #f0f9ff;
-      --an-border: #7dd3fc;
-      --an-glow: rgba(2, 132, 199, 0.25);
+
+      /* 正離子主色 #1A5385 */
+      --cat-1: #1A5385;
+      --cat-dark: #11385b;
+      --cat-light: #3d7cb3;
+      --cat-soft: #edf4fa;
+      --cat-pill-bg: #dceaf6;
+      --cat-glow: rgba(26, 83, 133, 0.28);
+
+      /* 負離子主色 #C15176 */
+      --an-1: #C15176;
+      --an-dark: #8e3352;
+      --an-light: #df7b9d;
+      --an-soft: #fdf0f4;
+      --an-pill-bg: #f9dfe8;
+      --an-glow: rgba(193, 81, 118, 0.28);
+
       --ok: #059669;
       --ok-soft: #ecfdf5;
       --warn: #d97706;
@@ -28,7 +37,7 @@
       --err: #e11d48;
       --err-soft: #fff1f2;
       --radius: 16px;
-      --shadow: 0 6px 20px rgba(30, 41, 59, 0.06);
+      --shadow: 0 6px 20px rgba(26, 83, 133, 0.07);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,7 +56,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(253, 255, 231, 0.92);
+      background: rgba(253, 255, 231, 0.93);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 12px 18px;
@@ -69,7 +78,7 @@
       font-weight: 800;
       font-size: 18px;
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+      box-shadow: 0 4px 12px var(--cat-glow);
     }
     .brand h1 { font-size: 1.08rem; letter-spacing: 0.03em; line-height: 1.2; color: #0f172a; }
     .brand span { display: block; font-size: 0.76rem; color: var(--text-sub); font-weight: 400; }
@@ -94,17 +103,17 @@
     }
     .btn:hover { background: #f8fafc; border-color: rgba(15, 23, 42, 0.28); transform: translateY(-1px); }
     .btn.active {
-      background: linear-gradient(135deg, #2563eb, #0284c7);
+      background: linear-gradient(135deg, var(--cat-1), var(--cat-light));
       border-color: transparent;
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+      box-shadow: 0 4px 12px var(--cat-glow);
     }
     .btn.warn-btn { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
     .btn.warn-btn:hover { background: #fef3c7; }
     .btn.ok-btn { background: linear-gradient(135deg, #059669, #10b981); border-color: transparent; color: #ffffff; font-weight: 700; }
     .btn.ok-btn:hover { filter: brightness(1.05); }
-    .btn.danger-btn { border-color: #fda4af; background: #fff1f2; color: #be123c; }
-    .btn.danger-btn:hover { background: #ffe4e6; }
+    .btn.danger-btn { border-color: var(--an-light); background: var(--an-soft); color: var(--an-dark); }
+    .btn.danger-btn:hover { background: var(--an-pill-bg); }
 
     .badge-count {
       background: #d1fae5;
@@ -140,18 +149,18 @@
     .panel-header {
       padding: 12px 14px 10px;
       border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.8);
     }
     .panel-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 0.96rem;
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: 8px;
     }
-    .cat-title { color: #c2410c; }
-    .an-title { color: #0369a1; }
+    .cat-title { color: var(--cat-1); }
+    .an-title { color: var(--an-1); }
 
     .search-box {
       width: 100%;
@@ -165,7 +174,8 @@
       margin-bottom: 8px;
       font-family: inherit;
     }
-    .search-box:focus { border-color: var(--an-1); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12); }
+    #catSearch:focus { border-color: var(--cat-1); box-shadow: 0 0 0 3px rgba(26, 83, 133, 0.14); }
+    #anSearch:focus { border-color: var(--an-1); box-shadow: 0 0 0 3px rgba(193, 81, 118, 0.14); }
 
     .filter-pills { display: flex; gap: 5px; flex-wrap: wrap; }
     .pill {
@@ -181,8 +191,8 @@
       font-weight: 500;
     }
     .pill:hover { color: var(--text-main); border-color: rgba(15, 23, 42, 0.3); }
-    .pill.active-cat { background: #ffedd5; border-color: var(--cat-1); color: #9a3412; font-weight: 700; }
-    .pill.active-an { background: #e0f2fe; border-color: var(--an-1); color: #075985; font-weight: 700; }
+    .pill.active-cat { background: var(--cat-pill-bg); border-color: var(--cat-1); color: var(--cat-dark); font-weight: 700; }
+    .pill.active-an { background: var(--an-pill-bg); border-color: var(--an-1); color: var(--an-dark); font-weight: 700; }
 
     .ion-list {
       flex: 1;
@@ -211,6 +221,8 @@
       gap: 3px;
     }
     .ion-card:active { cursor: grabbing; transform: scale(0.97); }
+    .ion-card.cation { border-top: 3px solid rgba(26, 83, 133, 0.35); }
+    .ion-card.anion { border-top: 3px solid rgba(193, 81, 118, 0.35); }
     .ion-card.cation:hover {
       background: var(--cat-soft);
       border-color: var(--cat-1);
@@ -226,12 +238,12 @@
 
     .ion-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
     .ion-sym { font-size: 0.98rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cation .ion-sym { color: #c2410c; }
-    .anion .ion-sym { color: #0369a1; }
+    .cation .ion-sym { color: var(--cat-1); }
+    .anion .ion-sym { color: var(--an-1); }
 
     .ion-charge-pill { font-size: 0.68rem; font-weight: 700; padding: 1px 5px; border-radius: 6px; flex-shrink: 0; }
-    .cation .ion-charge-pill { background: #ffedd5; color: #c2410c; }
-    .anion .ion-charge-pill { background: #e0f2fe; color: #0369a1; }
+    .cation .ion-charge-pill { background: var(--cat-pill-bg); color: var(--cat-1); }
+    .anion .ion-charge-pill { background: var(--an-pill-bg); color: var(--an-1); }
 
     .ion-name { font-size: 0.78rem; color: var(--text-main); font-weight: 600; line-height: 1.25; }
     .ion-hint { font-size: 0.68rem; color: var(--text-sub); line-height: 1.2; }
@@ -253,8 +265,8 @@
 
     .challenge-bar {
       display: none;
-      background: linear-gradient(135deg, #e0f2fe, #dcfce7);
-      border: 1px solid #7dd3fc;
+      background: linear-gradient(135deg, var(--cat-soft), var(--an-soft));
+      border: 1px solid rgba(26, 83, 133, 0.25);
       border-radius: 13px;
       padding: 11px 14px;
       gap: 10px;
@@ -262,7 +274,7 @@
     }
     .challenge-bar.show { display: flex; }
     .challenge-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .challenge-target { font-size: 1.05rem; font-weight: 800; color: #0c4a6e; }
+    .challenge-target { font-size: 1.05rem; font-weight: 800; color: var(--cat-1); }
     .challenge-sub { font-size: 0.82rem; color: #334155; }
 
     .hud-grid { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 10px; align-items: center; }
@@ -323,7 +335,7 @@
       flex: 1;
       min-height: 225px;
       border-radius: 16px;
-      border: 2px dashed rgba(100, 116, 139, 0.35);
+      border: 2px dashed rgba(26, 83, 133, 0.3);
       background: radial-gradient(circle at center, #ffffff 10%, #fafce8 100%);
       display: flex;
       flex-direction: column;
@@ -333,7 +345,7 @@
       transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
       overflow: hidden;
     }
-    .chamber.drag-over { border-color: var(--an-1); box-shadow: inset 0 0 26px rgba(2, 132, 199, 0.16); }
+    .chamber.drag-over { border-color: var(--cat-1); box-shadow: inset 0 0 26px rgba(26, 83, 133, 0.14); }
     .chamber.bonded {
       border-style: solid;
       border-color: #10b981;
@@ -384,7 +396,7 @@
       position: relative;
       animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
       transition: transform 0.16s, opacity 0.16s;
-      border: 2px solid rgba(255, 255, 255, 0.8);
+      border: 2px solid rgba(255, 255, 255, 0.85);
     }
     .ion-orb:hover { transform: scale(1.08); }
     .ion-orb:hover::after {
@@ -402,17 +414,17 @@
       place-items: center;
     }
     .ion-orb.cation {
-      background: radial-gradient(circle at 30% 28%, #fb923c, #ea580c 72%, #9a3412);
+      background: radial-gradient(circle at 30% 28%, var(--cat-light), var(--cat-1) 70%, var(--cat-dark));
       color: #ffffff;
       box-shadow: 0 6px 16px var(--cat-glow);
     }
     .ion-orb.anion {
-      background: radial-gradient(circle at 30% 28%, #38bdf8, #0284c7 72%, #1d4ed8);
+      background: radial-gradient(circle at 30% 28%, var(--an-light), var(--an-1) 70%, var(--an-dark));
       color: #ffffff;
       box-shadow: 0 6px 16px var(--an-glow);
     }
     .orb-sym { font-size: 0.98rem; line-height: 1.1; }
-    .orb-ch { font-size: 0.68rem; opacity: 0.94; }
+    .orb-ch { font-size: 0.68rem; opacity: 0.95; }
 
     @keyframes popIn {
       0% { transform: scale(0.35); opacity: 0; }
@@ -472,7 +484,7 @@
       line-height: 1.5;
       padding: 8px 10px;
       border-radius: 9px;
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.84);
       border-left: 3px solid var(--warn);
       color: #78350f;
     }
@@ -516,10 +528,10 @@
 
     .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .guide-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .guide-box h4 { color: #b45309; margin-bottom: 6px; font-size: 0.94rem; }
+    .guide-box h4 { color: var(--cat-1); margin-bottom: 6px; font-size: 0.94rem; }
     .guide-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     .guide-table th, .guide-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
-    .guide-table th { background: var(--bg-soft); color: #0369a1; }
+    .guide-table th { background: var(--bg-soft); color: var(--cat-1); }
 
     .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
     .dex-item {
@@ -582,7 +594,7 @@
       <div class="challenge-bar" id="challengeBar">
         <div class="challenge-row">
           <div style="display:flex;gap:6px;flex-wrap:wrap;" id="challengeTierBtns">
-            <button class="pill active-an" data-tier="basic">基礎入門</button>
+            <button class="pill active-cat" data-tier="basic">基礎入門</button>
             <button class="pill" data-tier="sub">★ 亞離子特訓</button>
             <button class="pill" data-tier="adv">進階綜合</button>
           </div>
@@ -1196,7 +1208,6 @@
       return `${toSubHTML(ion.sym)}<sup>${chargeToSup(ion.charge)}</sup>`;
     }
 
-    // 智慧正規化搜尋字串（支援上下標字元、全形符號、括號電荷如 O2(2-) / O₂²⁻ / Fe2+）
     function normalizeSearchText(str) {
       const map = {
         "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9",
@@ -1327,7 +1338,7 @@
       resizeCanvas();
       const cx = fxCanvas.width / 2;
       const cy = fxCanvas.height / 2;
-      const colors = palette || ["#10b981", "#0284c7", "#ea580c", "#f59e0b", "#ec4899"];
+      const colors = palette || ["#10b981", "#1A5385", "#C15176", "#f59e0b", "#3d7cb3"];
       for (let i = 0; i < 38; i++) {
         const angle = (Math.PI * 2 * i) / 38 + Math.random() * 0.2;
         const speed = 1.8 + Math.random() * 4.2;
@@ -1557,7 +1568,7 @@
         netEl.className = "net-status unbalanced";
         netEl.textContent = "⚠️ 電中性達成（但此物質極不穩定）";
         playWarnChord();
-        burstSparks(["#f59e0b", "#d97706", "#ea580c"]);
+        burstSparks(["#f59e0b", "#d97706", "#C15176"]);
       } else {
         chamberEl.classList.add("bonded-invalid");
         resultCard.classList.add("invalid");
@@ -1694,8 +1705,8 @@
 
     document.querySelectorAll("#challengeTierBtns button").forEach(btn => {
       btn.onclick = () => {
-        document.querySelectorAll("#challengeTierBtns button").forEach(b => b.classList.remove("active-an"));
-        btn.classList.add("active-an");
+        document.querySelectorAll("#challengeTierBtns button").forEach(b => b.classList.remove("active-cat"));
+        btn.classList.add("active-cat");
         state.tier = btn.dataset.tier;
         nextChallenge();
       };
