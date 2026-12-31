@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>離子鍵結實驗室</title>
+  <title>正負離子鍵結實驗室｜資料庫二次驗證・四級存在性與實測溶解度版</title>
   <style>
     :root {
       --bg-0: #FDFFE7;
       --bg-soft: #f5f8d6;
-      --panel: rgba(255, 255, 255, 0.92);
+      --panel: rgba(255, 255, 255, 0.93);
       --card-bg: #ffffff;
       --border: rgba(30, 41, 59, 0.14);
       --text-main: #1e293b;
@@ -38,9 +38,12 @@
       --sol-low: #FE6130;
       --sol-low-soft: #fff1eb;
 
-      --ok: #059669;
-      --warn: #d97706;
-      --err: #e11d48;
+      /* 四級存在性色碼 */
+      --ex-confirmed: #059669;
+      --ex-conditional: #4f46e5;
+      --ex-unstable: #e11d48;
+      --ex-insufficient: #64748b;
+
       --radius: 16px;
       --shadow: 0 6px 20px rgba(26, 83, 133, 0.07);
     }
@@ -61,7 +64,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(253, 255, 231, 0.94);
+      background: rgba(253, 255, 231, 0.95);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 12px 18px;
@@ -154,7 +157,7 @@
     .panel-header {
       padding: 12px 14px 10px;
       border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
     }
     .panel-title {
       display: flex;
@@ -229,8 +232,8 @@
       gap: 3px;
     }
     .ion-card:active { cursor: grabbing; transform: scale(0.97); }
-    .ion-card.cation { border-top: 3px solid rgba(26, 83, 133, 0.38); }
-    .ion-card.anion { border-top: 3px solid rgba(193, 81, 118, 0.38); }
+    .ion-card.cation { border-top: 3px solid rgba(26, 83, 133, 0.42); }
+    .ion-card.anion { border-top: 3px solid rgba(193, 81, 118, 0.42); }
     .ion-card.cation:hover {
       background: var(--cat-soft);
       border-color: var(--cat-1);
@@ -332,18 +335,20 @@
     .scale-beam::before { left: -4px; background: var(--cat-1); box-shadow: 0 0 8px var(--cat-glow); }
     .scale-beam::after { right: -4px; background: var(--an-1); box-shadow: 0 0 8px var(--an-glow); }
 
-    .net-status { font-size: 0.78rem; font-weight: 700; color: var(--text-sub); text-align: center; }
-    .net-status.balanced { color: var(--ok); }
-    .net-status.unbalanced { color: var(--warn); }
-    .net-status.invalid { color: var(--err); }
+    .net-status { font-size: 0.77rem; font-weight: 700; color: var(--text-sub); text-align: center; }
+    .net-status.confirmed { color: var(--ex-confirmed); }
+    .net-status.conditional { color: var(--ex-conditional); }
+    .net-status.unstable { color: var(--ex-unstable); }
+    .net-status.insufficient { color: var(--ex-insufficient); }
+    .net-status.unbalanced { color: #d97706; }
 
     /* Chamber */
     .chamber {
       position: relative;
       flex: 1;
-      min-height: 215px;
+      min-height: 210px;
       border-radius: 16px;
-      border: 2px dashed rgba(26, 83, 133, 0.3);
+      border: 2px dashed rgba(26, 83, 133, 0.32);
       background: radial-gradient(circle at center, #ffffff 10%, #fafce8 100%);
       display: flex;
       flex-direction: column;
@@ -354,34 +359,13 @@
       overflow: hidden;
     }
     .chamber.drag-over { border-color: var(--cat-1); box-shadow: inset 0 0 26px rgba(26, 83, 133, 0.14); }
-    .chamber.bonded-sol-high {
-      border-style: solid;
-      border-width: 3px;
-      border-color: var(--sol-high);
-      background: radial-gradient(circle at center, #ffffff, var(--sol-high-soft));
-      box-shadow: 0 0 22px rgba(130, 206, 48, 0.28);
-    }
-    .chamber.bonded-sol-mid {
-      border-style: solid;
-      border-width: 3px;
-      border-color: var(--sol-mid);
-      background: radial-gradient(circle at center, #ffffff, var(--sol-mid-soft));
-      box-shadow: 0 0 22px rgba(254, 206, 48, 0.32);
-    }
-    .chamber.bonded-sol-low {
-      border-style: solid;
-      border-width: 3px;
-      border-color: var(--sol-low);
-      background: radial-gradient(circle at center, #ffffff, var(--sol-low-soft));
-      box-shadow: 0 0 22px rgba(254, 97, 48, 0.28);
-    }
-    .chamber.bonded-invalid {
-      border-style: solid;
-      border-width: 3px;
-      border-color: #f43f5e;
-      background: radial-gradient(circle at center, #ffffff, #fff1f2);
-      box-shadow: 0 0 20px rgba(244, 63, 94, 0.2);
-    }
+    .chamber.bonded-sol-high { border: 3px solid var(--sol-high); background: radial-gradient(circle at center, #ffffff, var(--sol-high-soft)); box-shadow: 0 0 22px rgba(130, 206, 48, 0.28); }
+    .chamber.bonded-sol-mid { border: 3px solid var(--sol-mid); background: radial-gradient(circle at center, #ffffff, var(--sol-mid-soft)); box-shadow: 0 0 22px rgba(254, 206, 48, 0.32); }
+    .chamber.bonded-sol-low { border: 3px solid var(--sol-low); background: radial-gradient(circle at center, #ffffff, var(--sol-low-soft)); box-shadow: 0 0 22px rgba(254, 97, 48, 0.28); }
+    .chamber.bonded-reacts { border: 3px solid var(--cat-1); background: radial-gradient(circle at center, #ffffff, var(--cat-soft)); box-shadow: 0 0 20px var(--cat-glow); }
+    .chamber.bonded-conditional { border: 3px solid var(--ex-conditional); background: radial-gradient(circle at center, #ffffff, #eef2ff); box-shadow: 0 0 20px rgba(79, 70, 229, 0.22); }
+    .chamber.bonded-unstable { border: 3px solid var(--ex-unstable); background: radial-gradient(circle at center, #ffffff, #fff1f2); box-shadow: 0 0 20px rgba(225, 29, 72, 0.22); }
+    .chamber.bonded-insufficient { border: 3px dashed var(--ex-insufficient); background: radial-gradient(circle at center, #ffffff, #f1f5f9); }
 
     #fxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
     .chamber-empty { text-align: center; color: var(--text-sub); font-size: 0.9rem; line-height: 1.7; pointer-events: none; }
@@ -398,9 +382,7 @@
       max-width: 100%;
       transition: gap 0.4s ease;
     }
-    .chamber.bonded-sol-high .particles-wrap,
-    .chamber.bonded-sol-mid .particles-wrap,
-    .chamber.bonded-sol-low .particles-wrap { gap: 6px; }
+    .chamber.tight .particles-wrap { gap: 6px; }
 
     .ion-orb {
       min-width: 66px;
@@ -476,7 +458,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 16px;
-      min-height: 144px;
+      min-height: 152px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -486,75 +468,91 @@
     .result-card.sol-high { border: 2px solid var(--sol-high); background: var(--sol-high-soft); }
     .result-card.sol-mid { border: 2px solid var(--sol-mid); background: var(--sol-mid-soft); }
     .result-card.sol-low { border: 2px solid var(--sol-low); background: var(--sol-low-soft); }
-    .result-card.invalid { border: 2px solid #fb7185; background: #fff1f2; }
+    .result-card.sol-reacts { border: 2px solid var(--cat-1); background: var(--cat-soft); }
+    .result-card.ex-conditional { border: 2px solid var(--ex-conditional); background: #eef2ff; }
+    .result-card.ex-unstable { border: 2px solid var(--ex-unstable); background: #fff1f2; }
+    .result-card.ex-insufficient { border: 2px dashed var(--ex-insufficient); background: #f8fafc; }
+
+    .verify-steps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.73rem;
+      color: #475569;
+    }
+    .step-chip {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(100, 116, 139, 0.28);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 600;
+    }
 
     .status-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .status-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 9px;
+    .ex-pill {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
     }
-    .status-pill.stable { background: #ffffff; color: #065f46; border: 1px solid #34d399; }
-    .status-pill.unstable { background: #fef3c7; color: #92400e; border: 1px solid #fbbf24; }
-    .status-pill.nonexistent { background: #ffe4e6; color: #9f1239; border: 1px solid #fb7185; }
+    .ex-pill.confirmed { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+    .ex-pill.conditional { background: #e0e7ff; color: #3730a3; border: 1px solid #6366f1; }
+    .ex-pill.unstable_aq { background: #ffe4e6; color: #9f1239; border: 1px solid #fb7185; }
+    .ex-pill.insufficient { background: #e2e8f0; color: #334155; border: 1px solid #94a3b8; }
 
     /* Solubility Badges (#82CE30 / #FECE30 / #FE6130) */
     .sol-pill {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 800;
       padding: 3px 10px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
     }
     .sol-pill.high { background-color: var(--sol-high); color: #162b04; }
     .sol-pill.mid { background-color: var(--sol-mid); color: #3d2800; }
     .sol-pill.low { background-color: var(--sol-low); color: #ffffff; }
+    .sol-pill.reacts { background-color: var(--cat-1); color: #ffffff; }
+    .sol-pill.na { background-color: #e2e8f0; color: #475569; box-shadow: none; }
 
-    .sol-box {
+    .info-box {
       font-size: 0.83rem;
-      line-height: 1.45;
+      line-height: 1.5;
       padding: 7px 11px;
       border-radius: 9px;
-      background: rgba(255, 255, 255, 0.85);
-      border-left: 4px solid var(--sol-high);
+      background: rgba(255, 255, 255, 0.88);
+      border-left: 4px solid var(--cat-1);
       color: #1e293b;
     }
-    .sol-box.mid { border-left-color: var(--sol-mid); }
-    .sol-box.low { border-left-color: var(--sol-low); }
+    .info-box.high { border-left-color: var(--sol-high); }
+    .info-box.mid { border-left-color: var(--sol-mid); }
+    .info-box.low { border-left-color: var(--sol-low); }
+    .info-box.conditional { border-left-color: var(--ex-conditional); }
+    .info-box.unstable_aq { border-left-color: var(--ex-unstable); color: #881337; }
+    .info-box.insufficient { border-left-color: var(--ex-insufficient); color: #334155; }
 
     .result-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .formula-big { font-size: 1.85rem; font-weight: 800; letter-spacing: 0.03em; color: #0f172a; }
-    .result-card.invalid .formula-big { color: #be123c; text-decoration: line-through; opacity: 0.85; font-size: 1.55rem; }
+    .result-card.ex-unstable .formula-big { color: #be123c; font-size: 1.65rem; }
 
-    .compound-name { font-size: 1.22rem; font-weight: 800; color: #0f172a; }
+    .compound-name { font-size: 1.2rem; font-weight: 800; color: #0f172a; }
     .iupac-tag {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: #475569;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       border: 1px solid rgba(100, 116, 139, 0.35);
       padding: 2px 9px;
       border-radius: 999px;
       font-weight: 600;
     }
     .result-desc { font-size: 0.86rem; color: #334155; line-height: 1.55; }
-    .reality-note {
-      font-size: 0.83rem;
-      line-height: 1.5;
-      padding: 7px 10px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.86);
-      border-left: 3px solid var(--warn);
-      color: #78350f;
-    }
-    .result-card.invalid .reality-note { border-left-color: var(--err); color: #881337; }
-    .result-meta { font-size: 0.76rem; color: var(--text-sub); display: flex; gap: 12px; flex-wrap: wrap; }
+    .result-meta { font-size: 0.75rem; color: var(--text-sub); display: flex; gap: 10px; flex-wrap: wrap; }
 
     /* Modals */
     .modal-backdrop {
@@ -573,7 +571,7 @@
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 18px;
-      max-width: 800px;
+      max-width: 820px;
       width: 100%;
       max-height: 86vh;
       display: flex;
@@ -600,7 +598,7 @@
     .guide-table th, .guide-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
     .guide-table th { background: var(--bg-soft); color: var(--cat-1); }
 
-    .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
+    .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
     .dex-item {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -615,11 +613,13 @@
     }
     .dex-item.sol-mid { border-left-color: var(--sol-mid); }
     .dex-item.sol-low { border-left-color: var(--sol-low); }
+    .dex-item.sol-reacts { border-left-color: var(--cat-1); }
+    .dex-item.sol-na { border-left-color: var(--ex-conditional); }
     .dex-item:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08); background: #ffffff; }
     .dex-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .dex-formula { font-size: 1.12rem; font-weight: 800; color: #0f172a; }
     .dex-name { font-size: 0.88rem; font-weight: 700; color: #334155; }
-    .dex-iupac { font-size: 0.72rem; color: #64748b; }
+    .dex-sub { font-size: 0.72rem; color: #64748b; }
 
     sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
     sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
@@ -637,14 +637,14 @@
       <div class="brand-icon">±</div>
       <div>
         <h1>正負離子鍵結實驗室</h1>
-        <span>120+ 種離子・亞離子・溶解度三級色碼與化學真實性判別</span>
+        <span>資料庫二次驗證・四級存在性・個別實測溶解度・獨立化學式解析器</span>
       </div>
     </div>
     <div class="top-actions">
       <button class="btn active" id="btnFreeMode">🧪 自由探索</button>
       <button class="btn" id="btnChallengeMode">🎯 合成挑戰</button>
-      <button class="btn warn-btn" id="btnGuide">📖 命名與溶解度指南</button>
-      <button class="btn" id="btnDex">📚 真實圖鑑 <span class="badge-count" id="dexCount">0</span></button>
+      <button class="btn warn-btn" id="btnGuide">📖 驗證規則與溶解度指南</button>
+      <button class="btn" id="btnDex">📚 已驗證圖鑑 <span class="badge-count" id="dexCount">0</span></button>
       <button class="btn" id="btnSound">🔊 音效開</button>
     </div>
   </header>
@@ -657,7 +657,7 @@
           <span>＋ 正離子（陽離子）</span>
           <span id="catTotalCount" style="font-size:0.78rem;opacity:0.85"></span>
         </div>
-        <input class="search-box" id="catSearch" placeholder="搜尋正離子（如：亞鐵、Fe(2+)、Hg2）" />
+        <input class="search-box" id="catSearch" placeholder="支援 Fe2+ / Fe(II) / 亞鐵 / 二價鐵 / Hg2" />
         <div class="filter-pills" id="catFilters"></div>
       </div>
       <div class="ion-list" id="catList"></div>
@@ -679,7 +679,7 @@
         <div class="challenge-row">
           <div>
             <div class="challenge-target" id="challengeTarget">目標：氯化鈉</div>
-            <div class="challenge-sub" id="challengeHint">提示：食鹽的主要成分</div>
+            <div class="challenge-sub" id="challengeHint">提示：由已驗證資料庫動態產生</div>
           </div>
           <button class="btn" id="btnSkipChallenge">換一題 ↻</button>
         </div>
@@ -708,15 +708,15 @@
         <canvas id="fxCanvas"></canvas>
         <div class="chamber-empty" id="chamberEmpty">
           <strong>點擊或拖曳</strong>左側正離子與右側負離子到這裡<br />
-          達到電中性後自動判別「<strong>自然界存在性</strong>」與「<strong>水中溶解度等級</strong>」！
+          電荷平衡後將進入「<strong>化學資料庫二次驗證</strong>」，判別四級存在性與個別實測溶解度！
         </div>
         <div class="particles-wrap" id="particlesWrap"></div>
       </div>
 
       <div class="chamber-controls">
-        <div style="font-size:0.78rem;color:var(--text-sub);">💡 點擊反應艙裡的離子球可單獨移除</div>
+        <div style="font-size:0.78rem;color:var(--text-sub);">💡 點擊反應艙內的離子球可單獨移除</div>
         <div style="display:flex;gap:8px;">
-          <button class="btn ok-btn" id="btnAutoBalance" title="依據目前選定的正負離子自動補足到電中性">⚖️ 一鍵配平</button>
+          <button class="btn ok-btn" id="btnAutoBalance" title="以最大公因數與最簡整數比自動配平">⚖️ 一鍵配平 (GCD)</button>
           <button class="btn danger-btn" id="btnClear">🗑️ 清空反應艙</button>
         </div>
       </div>
@@ -730,7 +730,7 @@
 
       <div class="result-card" id="resultCard">
         <div class="result-desc" style="color:var(--text-sub);">
-          準備就緒！試試 <strong>Na⁺ + Cl⁻</strong>（可溶）、<strong>Ca²⁺ + SO₄²⁻</strong>（微溶）、<strong>Ag⁺ + Cl⁻</strong>（難溶），或測試 <strong>H⁺ + HS⁻</strong>（自動合併為 <strong>H<sub>2</sub>S</strong>）。
+          準備就緒！試試 <strong>H⁺ + HS⁻</strong>（解析合併為 <strong>H<sub>2</sub>S</strong>）、<strong>Ca²⁺ + SO₄²⁻</strong>（實測微溶 0.015 M）、<strong>Fe³⁺ + I⁻</strong>（水溶液中不穩定），或任意未收錄組合查看「資料不足」狀態。
         </div>
       </div>
     </section>
@@ -742,46 +742,77 @@
           <span>－ 負離子（陰離子）</span>
           <span id="anTotalCount" style="font-size:0.78rem;opacity:0.85"></span>
         </div>
-        <input class="search-box" id="anSearch" placeholder="搜尋負離子（如：O2(2-)、過氧、亞硫酸）" />
+        <input class="search-box" id="anSearch" placeholder="支援 O2(2-) / O₂²⁻ / 過氧 / 亞硫酸 / AcO-" />
         <div class="filter-pills" id="anFilters"></div>
       </div>
       <div class="ion-list" id="anList"></div>
     </section>
   </main>
 
-  <!-- Naming & Solubility Guide Modal -->
+  <!-- Guide Modal -->
   <div class="modal-backdrop" id="guideModal">
     <div class="modal">
       <div class="modal-head">
-        <h3>📖 命名規則、溶解度三級標準與化學真實性指南</h3>
+        <h3>📖 四級存在性驗證、個別實測溶解度與命名指南</h3>
         <button class="btn" data-close="guideModal">關閉 ✕</button>
       </div>
       <div class="modal-body">
         <div class="guide-box">
-          <h4>1. 物質水中溶解度三級分類標準（25 °C）</h4>
-          <table class="guide-table" style="margin-top:8px;">
+          <h4>1. 四級存在性分類標準（電荷平衡 ≠ 化合物必然存在）</h4>
+          <p style="margin-bottom:8px;">達成電中性後，系統會以標準化化學式向資料庫進行二次驗證，並分為四種狀態：</p>
+          <table class="guide-table">
             <thead>
               <tr>
-                <th>溶解度分類</th>
+                <th>存在性分類</th>
+                <th>科學定義與範例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="ex-pill confirmed">✅ 已確認存在</span></td>
+                <td>具可靠實驗分離或晶體結構資料（如 NaCl、CaSO₄、Hg₂Cl₂、Fe₄[Fe(CN)₆]₃、Na₂O₂）。</td>
+              </tr>
+              <tr>
+                <td><span class="ex-pill conditional">🔬 條件下存在</span></td>
+                <td>需特定溫度、壓力、無氧、無水或稀溶液條件才能穩定存在（如無氧 Fe(OH)₂、無水 Al₂S₃、低溫稀溶液 HNO₂ / HClO、加壓水溶液 H₂CO₃）。</td>
+              </tr>
+              <tr>
+                <td><span class="ex-pill unstable_aq">⚡ 水溶液中不穩定</span></td>
+                <td>在水中會發生徹底水解、氧化還原、脫水或歧化反應（如 FeI₃、CuI₂、Al₂(CO₃)₃、AgOH、Hg₂S、Fe(MnO₄)₂）。</td>
+              </tr>
+              <tr>
+                <td><span class="ex-pill insufficient">⚪ 資料不足</span></td>
+                <td>資料庫尚未收錄此個別化合物的實驗資料。系統<strong>不會直接判定不存在</strong>，也不會以離子通則冒充實測溶解度。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="guide-box">
+          <h4>2. 個別化合物水中溶解度三級色碼（25 °C 莫耳溶解度）</h4>
+          <table class="guide-table" style="margin-top:6px;">
+            <thead>
+              <tr>
+                <th>分類</th>
                 <th>莫耳溶解度範圍</th>
-                <th>代表物質範例</th>
+                <th>實測範例</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><span class="sol-pill high">可溶（Soluble）</span></td>
-                <td><strong>&gt; 0.1 M（10<sup>−1</sup> M）</strong></td>
-                <td>IA 族（Na⁺、K⁺…）、NH₄⁺、NO₃⁻、ClO₃⁻、ClO₄⁻ 鹽類，以及 NaCl、CuSO₄、Ba(OH)₂、AgF</td>
+                <td><strong>&gt; 0.1 M (10<sup>−1</sup> M)</strong></td>
+                <td>NaCl (6.15 M)、CuSO₄ (1.38 M)、Ba(OH)₂ (0.27 M)、AgF (14.2 M)</td>
               </tr>
               <tr>
                 <td><span class="sol-pill mid">微溶（Slightly soluble）</span></td>
                 <td><strong>10<sup>−4</sup> M ~ 10<sup>−1</sup> M</strong></td>
-                <td>CaSO₄（石膏）、Ca(OH)₂（澄清石灰水）、Ag₂SO₄、PbCl₂、PbBr₂、PbI₂、CuCl、LiF、CaF₂、MgCO₃、H₂S</td>
+                <td>CaSO₄ (0.015 M)、Ca(OH)₂ (0.022 M)、PbCl₂ (0.039 M)、PbI₂ (1.6×10⁻³ M)、Mg(OH)₂ (1.1×10⁻⁴ M)、PbSO₄ (1.6×10⁻⁴ M)</td>
               </tr>
               <tr>
                 <td><span class="sol-pill low">難溶 / 不溶（Insoluble）</span></td>
                 <td><strong>&lt; 10<sup>−4</sup> M</strong></td>
-                <td>AgCl、AgBr、AgI、Hg₂Cl₂（甘汞）、BaSO₄、PbSO₄、CaCO₃、Fe(OH)₃、Cu(OH)₂、CuS、Ag₂S、普魯士藍</td>
+                <td>BaSO₄ (1.0×10⁻⁵ M)、AgCl (1.3×10⁻⁵ M)、Hg₂Cl₂ (6.8×10⁻⁷ M)、CaCO₃ (5.8×10⁻⁵ M)、Fe(OH)₃ (2.0×10⁻¹⁰ M)</td>
               </tr>
             </tbody>
           </table>
@@ -789,34 +820,23 @@
 
         <div class="guide-grid">
           <div class="guide-box">
-            <h4>2. 變價金屬陽離子：高正、低亞</h4>
-            <p>同一金屬有兩種常見正價時，<strong>較低價加「亞」</strong>：</p>
-            <ul style="padding-left:18px;margin-top:6px;">
-              <li>Fe²⁺ 亞鐵（鐵(II)） vs Fe³⁺ 鐵（鐵(III)）</li>
-              <li>Cu⁺ 亞銅（銅(I)） vs Cu²⁺ 銅（銅(II)）</li>
-              <li>Hg₂²⁺ 亞汞（雙聚汞(I)） vs Hg²⁺ 汞（汞(II)）</li>
-              <li>Sn²⁺ 亞錫（錫(II)） vs Sn⁴⁺ 錫（錫(IV)）</li>
+            <h4>3. 變價金屬陽離子：高正、低亞</h4>
+            <ul style="padding-left:18px;">
+              <li>Fe²⁺ 亞鐵 / 鐵(II) vs Fe³⁺ 鐵 / 鐵(III)</li>
+              <li>Cu⁺ 亞銅 / 銅(I) vs Cu²⁺ 銅 / 銅(II)</li>
+              <li>Hg₂²⁺ 亞汞 / 汞(I) vs Hg²⁺ 汞 / 汞(II)</li>
+              <li>Sn²⁺ 亞錫 / 錫(II) vs Sn⁴⁺ 錫 / 錫(IV)</li>
             </ul>
           </div>
           <div class="guide-box">
-            <h4>3. 含氧酸根：次 → 亞 → 正 → 過</h4>
-            <ul style="padding-left:18px;margin-top:6px;">
-              <li><strong>次</strong>氯酸根 ClO⁻（Cl +1）</li>
-              <li><strong>亞</strong>氯酸根 ClO₂⁻（Cl +3）</li>
-              <li><strong>（正）</strong>氯酸根 ClO₃⁻（Cl +5）</li>
-              <li><strong>過</strong>氯酸根 ClO₄⁻（Cl +7）</li>
+            <h4>4. 含氧酸根：次 → 亞 → 正 → 過</h4>
+            <ul style="padding-left:18px;">
+              <li><strong>次</strong>氯酸根 ClO⁻ (Cl +1)</li>
+              <li><strong>亞</strong>氯酸根 ClO₂⁻ (Cl +3)</li>
+              <li><strong>正</strong>氯酸根 ClO₃⁻ (Cl +5)</li>
+              <li><strong>過</strong>氯酸根 ClO₄⁻ (Cl +7)</li>
             </ul>
           </div>
-        </div>
-
-        <div class="guide-box">
-          <h4>4. 為什麼有些「電荷平衡」的組合在自然界不存在？</h4>
-          <p>
-            • <strong>氧化還原互斥</strong>：例如 <strong>Fe³⁺ + I⁻</strong> 會反應成 Fe²⁺ + I₂（不存在 FeI₃）；<strong>Cu²⁺ + I⁻</strong> 會生成 CuI↓ + I₂（不存在 CuI₂）。<br />
-            • <strong>徹底雙水解</strong>：Al³⁺、Fe³⁺、Cr³⁺ 遇 CO₃²⁻ 會直接雙水解成氫氧化物沉澱與 CO₂（不存在 Al₂(CO₃)₃）。<br />
-            • <strong>瞬間脫水或歧化</strong>：<strong>AgOH</strong> 立刻脫水變 Ag₂O；<strong>Hg₂S</strong> 立刻歧化為 HgS + Hg。<br />
-            • <strong>不可約分與氫合併規則</strong>：過氧化鈉為 <strong>Na₂O₂</strong>（O₂²⁻ 不可約分）；H⁺ 與 HS⁻ 結合自動合併寫作 <strong>H₂S</strong>。
-          </p>
         </div>
       </div>
     </div>
@@ -826,7 +846,7 @@
   <div class="modal-backdrop" id="dexModal">
     <div class="modal">
       <div class="modal-head">
-        <h3>📚 真實化合物收集圖鑑</h3>
+        <h3>📚 已驗證化合物圖鑑（以標準化化學式唯一識別）</h3>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <button class="btn danger-btn" id="btnResetDex">清除紀錄</button>
           <button class="btn" data-close="dexModal">關閉 ✕</button>
@@ -834,7 +854,7 @@
       </div>
       <div class="modal-body">
         <div class="filter-pills" id="dexSolFilters"></div>
-        <div id="dexEmpty" style="color:var(--text-sub);text-align:center;padding:24px;">尚未合成符合此溶解度分類的真實化合物，快回反應艙試試吧！</div>
+        <div id="dexEmpty" style="color:var(--text-sub);text-align:center;padding:24px;">尚未收錄符合此分類的已驗證化合物，快回反應艙合成吧！</div>
         <div class="dex-grid" id="dexGrid"></div>
       </div>
     </div>
@@ -842,656 +862,695 @@
 
   <script>
     /* ============================================================
-       1. 完整離子資料庫（56 種正離子 + 65 種負離子 = 121 種）
+       模組 1：數學配平工具（最大公因數 GCD 與最簡整數比）
+       ============================================================ */
+    function gcd(a, b) {
+      let x = Math.abs(Math.trunc(a));
+      let y = Math.abs(Math.trunc(b));
+      while (y !== 0) {
+        const t = x % y;
+        x = y;
+        y = t;
+      }
+      return x || 1;
+    }
+
+    function balanceSimplestRatio(cat, an) {
+      const qCat = Math.abs(cat.charge);
+      const qAn = Math.abs(an.charge);
+      const g = gcd(qCat, qAn);
+      return {
+        cN: qAn / g,
+        aN: qCat / g,
+        gcdVal: g,
+        lcmVal: (qCat * qAn) / g
+      };
+    }
+
+    /* ============================================================
+       模組 2：獨立化學式解析與標準化引擎（FormulaParser）
+       ============================================================ */
+    const FormulaParser = {
+      // 將單一離子字串解析為元素節點陣列（如 "NH4" -> [{el:'N',count:1},{el:'H',count:4}]）
+      tokenize(sym) {
+        const tokens = [];
+        const regex = /([A-Z][a-z]?)(\d*)/g;
+        let match;
+        while ((match = regex.exec(sym)) !== null) {
+          tokens.push({ el: match[1], count: match[2] ? parseInt(match[2], 10) : 1 });
+        }
+        return tokens;
+      },
+
+      // 依結構嚴格判斷是否需要括號
+      needsParentheses(sym, count) {
+        if (count <= 1) return false;
+        // 已含最外層方括號的錯離子（例如 [Fe(CN)6]、[Ag(NH3)2]）不重複加小括號
+        if (sym.startsWith("[") && sym.endsWith("]")) return false;
+        // 含內部括號者
+        if (sym.includes("(") || sym.includes(")")) return true;
+        const tokens = this.tokenize(sym);
+        // 多元素（如 OH, NH4, SO4）或單元素本身帶下標（如 Hg2, O2, S2, N3, I3）皆須加括號
+        if (tokens.length > 1) return true;
+        if (tokens.length === 1 && tokens[0].count > 1) return true;
+        return false;
+      },
+
+      formatPart(sym, count) {
+        if (count <= 1) return sym;
+        return this.needsParentheses(sym, count) ? `(${sym})${count}` : `${sym}${count}`;
+      },
+
+      // 特殊共價慣用化學式對照（以陽離子|陰離子組合正規化）
+      COVALENT_OVERRIDES: {
+        "H+|OH-": "H2O",
+        "H+|O2--": "H2O",
+        "H+|O2_2-": "H2O2",
+        "H+|N3--": "NH3",
+        "H+|P3-": "PH3",
+        "H+|As3-": "AsH3",
+        "H+|C4-": "CH4",
+        "H+|C2_2-": "C2H2",
+        "H+|CH3COO-": "CH3COOH",
+        "H+|HCOO-": "HCOOH",
+        "H+|C6H5COO-": "C6H5COOH"
+      },
+
+      // 根據最簡整數比生成標準化化學式（Canonical Formula）
+      compose(cat, an, cN, aN) {
+        const pairKey = `${cat.id}|${an.id}`;
+        let canonical = "";
+        let parserNote = "";
+
+        if (this.COVALENT_OVERRIDES[pairKey]) {
+          canonical = this.COVALENT_OVERRIDES[pairKey];
+          parserNote = "依慣用共價分子式標準化";
+        } else if (cat.id === "H+" && !an.organicFirst && /^H(\d*)(?=[A-Z]|$)(.*)$/.test(an.sym)) {
+          // 合併前方氫原子（例如 H+ + HS- -> H2S；H+ + HSO4- -> H2SO4；2H+ + HPO4 2- -> H3PO4）
+          const m = an.sym.match(/^H(\d*)(?=[A-Z]|$)(.*)$/);
+          const anHCount = m[1] ? parseInt(m[1], 10) : 1;
+          const rest = m[2];
+          const totalH = cN + anHCount * aN;
+          canonical = `H${totalH > 1 ? totalH : ""}${rest}`;
+          parserNote = `已自動合併氫原子（${cN} + ${anHCount * aN} → H${totalH}）`;
+        } else if (an.organicFirst) {
+          canonical = this.formatPart(an.sym, aN) + this.formatPart(cat.sym, cN);
+          parserNote = "有機酸根前置書寫";
+        } else {
+          canonical = this.formatPart(cat.sym, cN) + this.formatPart(an.sym, aN);
+        }
+
+        return {
+          canonical,
+          html: this.toHTML(canonical),
+          parserNote
+        };
+      },
+
+      // 只對元素符號、右圓括號、右方括號後的數字加上 <sub>
+      toHTML(canonical) {
+        return canonical.replace(/([A-Za-z)\]])(\d+)/g, "$1<sub>$2</sub>");
+      }
+    };
+
+    /* ============================================================
+       模組 3：完整離子資料（56 正離子 + 65 負離子 = 121 種）
        ============================================================ */
     const CATIONS = [
-      { id: "H+", sym: "H", charge: 1, name: "氫離子", stem: "氫", cat: "1" },
-      { id: "Li+", sym: "Li", charge: 1, name: "鋰離子", stem: "鋰", cat: "1" },
-      { id: "Na+", sym: "Na", charge: 1, name: "鈉離子", stem: "鈉", cat: "1" },
-      { id: "K+", sym: "K", charge: 1, name: "鉀離子", stem: "鉀", cat: "1" },
-      { id: "Rb+", sym: "Rb", charge: 1, name: "銣離子", stem: "銣", cat: "1" },
-      { id: "Cs+", sym: "Cs", charge: 1, name: "銫離子", stem: "銫", cat: "1" },
-      { id: "Ag+", sym: "Ag", charge: 1, name: "銀離子", stem: "銀", cat: "1" },
-      { id: "Cu+", sym: "Cu", charge: 1, name: "亞銅離子", stem: "亞銅", iupac: "銅(I)", isSub: true, pair: "高價 Cu²⁺", cat: "1" },
-      { id: "Au+", sym: "Au", charge: 1, name: "亞金離子", stem: "亞金", iupac: "金(I)", isSub: true, pair: "高價 Au³⁺", cat: "1" },
-      { id: "Tl+", sym: "Tl", charge: 1, name: "亞鉈離子", stem: "亞鉈", iupac: "鉈(I)", isSub: true, pair: "高價 Tl³⁺", cat: "1" },
-      { id: "NH4+", sym: "NH4", charge: 1, name: "銨根離子", stem: "銨", multiWrap: true, cat: "poly" },
-      { id: "H3O+", sym: "H3O", charge: 1, name: "水合氫離子", stem: "水合氫", multiWrap: true, pair: "僅存於水溶液", cat: "poly" },
-      { id: "AgNH32+", sym: "[Ag(NH3)2]", charge: 1, name: "二氨合銀離子", stem: "二氨合銀(I)", isComplex: true, cat: "poly" },
+      { id: "H+", sym: "H", charge: 1, name: "氫離子", stem: "氫", aliases: ["質子", "proton", "hydrogen"], cat: "1" },
+      { id: "Li+", sym: "Li", charge: 1, name: "鋰離子", stem: "鋰", aliases: ["lithium"], cat: "1" },
+      { id: "Na+", sym: "Na", charge: 1, name: "鈉離子", stem: "鈉", aliases: ["sodium"], cat: "1" },
+      { id: "K+", sym: "K", charge: 1, name: "鉀離子", stem: "鉀", aliases: ["potassium"], cat: "1" },
+      { id: "Rb+", sym: "Rb", charge: 1, name: "銣離子", stem: "銣", aliases: ["rubidium"], cat: "1" },
+      { id: "Cs+", sym: "Cs", charge: 1, name: "銫離子", stem: "銫", aliases: ["cesium"], cat: "1" },
+      { id: "Ag+", sym: "Ag", charge: 1, name: "銀離子", stem: "銀", aliases: ["silver"], cat: "1" },
+      { id: "Cu+", sym: "Cu", charge: 1, name: "亞銅離子", stem: "亞銅", iupac: "銅(I)", isSub: true, pair: "高價 Cu²⁺", aliases: ["一價銅", "cuprous"], cat: "1" },
+      { id: "Au+", sym: "Au", charge: 1, name: "亞金離子", stem: "亞金", iupac: "金(I)", isSub: true, pair: "高價 Au³⁺", aliases: ["一價金", "aurous"], cat: "1" },
+      { id: "Tl+", sym: "Tl", charge: 1, name: "亞鉈離子", stem: "亞鉈", iupac: "鉈(I)", isSub: true, pair: "高價 Tl³⁺", aliases: ["一價鉈"], cat: "1" },
+      { id: "NH4+", sym: "NH4", charge: 1, name: "銨根離子", stem: "銨", aliases: ["銨離子", "ammonium"], cat: "poly" },
+      { id: "H3O+", sym: "H3O", charge: 1, name: "水合氫離子", stem: "水合氫", pair: "僅存於水溶液", aliases: ["鋞離子", "hydronium"], cat: "poly" },
+      { id: "AgNH32+", sym: "[Ag(NH3)2]", charge: 1, name: "二氨合銀離子", stem: "二氨合銀(I)", aliases: ["銀氨離子", "多倫試劑"], cat: "poly" },
 
-      { id: "Be2+", sym: "Be", charge: 2, name: "鈹離子", stem: "鈹", cat: "2" },
-      { id: "Mg2+", sym: "Mg", charge: 2, name: "鎂離子", stem: "鎂", cat: "2" },
-      { id: "Ca2+", sym: "Ca", charge: 2, name: "鈣離子", stem: "鈣", cat: "2" },
-      { id: "Sr2+", sym: "Sr", charge: 2, name: "鍶離子", stem: "鍶", cat: "2" },
-      { id: "Ba2+", sym: "Ba", charge: 2, name: "鋇離子", stem: "鋇", cat: "2" },
-      { id: "Zn2+", sym: "Zn", charge: 2, name: "鋅離子", stem: "鋅", cat: "2" },
-      { id: "Cd2+", sym: "Cd", charge: 2, name: "鎘離子", stem: "鎘", cat: "2" },
-      { id: "Cu2+", sym: "Cu", charge: 2, name: "銅離子", stem: "銅", iupac: "銅(II)", pair: "低價 Cu⁺ 亞銅", cat: "2" },
-      { id: "Fe2+", sym: "Fe", charge: 2, name: "亞鐵離子", stem: "亞鐵", iupac: "鐵(II)", isSub: true, pair: "高價 Fe³⁺", cat: "2" },
-      { id: "Hg2_2+", sym: "Hg2", charge: 2, name: "亞汞離子", stem: "亞汞", iupac: "汞(I)", isSub: true, pair: "雙聚不可約・高價 Hg²⁺", multiWrap: true, cat: "2" },
-      { id: "Hg2+", sym: "Hg", charge: 2, name: "汞離子", stem: "汞", iupac: "汞(II)", pair: "低價 Hg₂²⁺ 亞汞", cat: "2" },
-      { id: "Sn2+", sym: "Sn", charge: 2, name: "亞錫離子", stem: "亞錫", iupac: "錫(II)", isSub: true, pair: "高價 Sn⁴⁺", cat: "2" },
-      { id: "Pb2+", sym: "Pb", charge: 2, name: "亞鉛離子", stem: "鉛", iupac: "鉛(II)", isSub: true, pair: "常見 +2・高價 Pb⁴⁺", cat: "2" },
-      { id: "Cr2+", sym: "Cr", charge: 2, name: "亞鉻離子", stem: "亞鉻", iupac: "鉻(II)", isSub: true, pair: "強還原・高價 Cr³⁺", cat: "2" },
-      { id: "Mn2+", sym: "Mn", charge: 2, name: "亞錳離子", stem: "亞錳", iupac: "錳(II)", isSub: true, pair: "高價 Mn³⁺/Mn⁴⁺", cat: "2" },
-      { id: "Co2+", sym: "Co", charge: 2, name: "亞鈷離子", stem: "亞鈷", iupac: "鈷(II)", isSub: true, pair: "高價 Co³⁺", cat: "2" },
-      { id: "Ni2+", sym: "Ni", charge: 2, name: "亞鎳離子", stem: "亞鎳", iupac: "鎳(II)", isSub: true, pair: "高價 Ni³⁺", cat: "2" },
-      { id: "Pt2+", sym: "Pt", charge: 2, name: "亞鉑離子", stem: "亞鉑", iupac: "鉑(II)", isSub: true, pair: "高價 Pt⁴⁺", cat: "2" },
-      { id: "Ti2+", sym: "Ti", charge: 2, name: "亞鈦(II)離子", stem: "亞鈦", iupac: "鈦(II)", isSub: true, pair: "極強還原・僅存無水物", cat: "2" },
-      { id: "V2+", sym: "V", charge: 2, name: "亞釩離子", stem: "亞釩", iupac: "釩(II)", isSub: true, pair: "極強還原・高價 V³⁺", cat: "2" },
-      { id: "UO2_2+", sym: "UO2", charge: 2, name: "鈾醯離子", stem: "鈾醯", multiWrap: true, cat: "poly" },
-      { id: "CuNH34_2+", sym: "[Cu(NH3)4]", charge: 2, name: "四氨合銅離子", stem: "四氨合銅(II)", isComplex: true, cat: "poly" },
+      { id: "Be2+", sym: "Be", charge: 2, name: "鈹離子", stem: "鈹", aliases: ["beryllium"], cat: "2" },
+      { id: "Mg2+", sym: "Mg", charge: 2, name: "鎂離子", stem: "鎂", aliases: ["magnesium"], cat: "2" },
+      { id: "Ca2+", sym: "Ca", charge: 2, name: "鈣離子", stem: "鈣", aliases: ["calcium"], cat: "2" },
+      { id: "Sr2+", sym: "Sr", charge: 2, name: "鍶離子", stem: "鍶", aliases: ["strontium"], cat: "2" },
+      { id: "Ba2+", sym: "Ba", charge: 2, name: "鋇離子", stem: "鋇", aliases: ["barium"], cat: "2" },
+      { id: "Zn2+", sym: "Zn", charge: 2, name: "鋅離子", stem: "鋅", aliases: ["zinc"], cat: "2" },
+      { id: "Cd2+", sym: "Cd", charge: 2, name: "鎘離子", stem: "鎘", aliases: ["cadmium"], cat: "2" },
+      { id: "Cu2+", sym: "Cu", charge: 2, name: "銅離子", stem: "銅", iupac: "銅(II)", pair: "低價 Cu⁺ 亞銅", aliases: ["二價銅", "cupric"], cat: "2" },
+      { id: "Fe2+", sym: "Fe", charge: 2, name: "亞鐵離子", stem: "亞鐵", iupac: "鐵(II)", isSub: true, pair: "高價 Fe³⁺", aliases: ["二價鐵", "ferrous"], cat: "2" },
+      { id: "Hg2_2+", sym: "Hg2", charge: 2, name: "亞汞離子", stem: "亞汞", iupac: "汞(I)", isSub: true, pair: "雙聚不可約・高價 Hg²⁺", aliases: ["一價汞", "雙聚汞", "mercurous"], cat: "2" },
+      { id: "Hg2+", sym: "Hg", charge: 2, name: "汞離子", stem: "汞", iupac: "汞(II)", pair: "低價 Hg₂²⁺ 亞汞", aliases: ["二價汞", "mercuric"], cat: "2" },
+      { id: "Sn2+", sym: "Sn", charge: 2, name: "亞錫離子", stem: "亞錫", iupac: "錫(II)", isSub: true, pair: "高價 Sn⁴⁺", aliases: ["二價錫", "stannous"], cat: "2" },
+      { id: "Pb2+", sym: "Pb", charge: 2, name: "亞鉛離子", stem: "鉛", iupac: "鉛(II)", isSub: true, pair: "常見 +2・高價 Pb⁴⁺", aliases: ["二價鉛", "鉛離子", "plumbous"], cat: "2" },
+      { id: "Cr2+", sym: "Cr", charge: 2, name: "亞鉻離子", stem: "亞鉻", iupac: "鉻(II)", isSub: true, pair: "高價 Cr³⁺", aliases: ["二價鉻", "chromous"], cat: "2" },
+      { id: "Mn2+", sym: "Mn", charge: 2, name: "亞錳離子", stem: "亞錳", iupac: "錳(II)", isSub: true, pair: "高價 Mn³⁺/Mn⁴⁺", aliases: ["二價錳", "manganous"], cat: "2" },
+      { id: "Co2+", sym: "Co", charge: 2, name: "亞鈷離子", stem: "亞鈷", iupac: "鈷(II)", isSub: true, pair: "高價 Co³⁺", aliases: ["二價鈷", "cobaltous"], cat: "2" },
+      { id: "Ni2+", sym: "Ni", charge: 2, name: "亞鎳離子", stem: "亞鎳", iupac: "鎳(II)", isSub: true, pair: "高價 Ni³⁺", aliases: ["二價鎳", "nickelous"], cat: "2" },
+      { id: "Pt2+", sym: "Pt", charge: 2, name: "亞鉑離子", stem: "亞鉑", iupac: "鉑(II)", isSub: true, pair: "高價 Pt⁴⁺", aliases: ["二價鉑", "platinous"], cat: "2" },
+      { id: "Ti2+", sym: "Ti", charge: 2, name: "亞鈦(II)離子", stem: "亞鈦", iupac: "鈦(II)", isSub: true, pair: "高價 Ti³⁺/Ti⁴⁺", aliases: ["二價鈦"], cat: "2" },
+      { id: "V2+", sym: "V", charge: 2, name: "亞釩離子", stem: "亞釩", iupac: "釩(II)", isSub: true, pair: "高價 V³⁺", aliases: ["二價釩"], cat: "2" },
+      { id: "UO2_2+", sym: "UO2", charge: 2, name: "鈾醯離子", stem: "鈾醯", aliases: ["uranyl"], cat: "poly" },
+      { id: "CuNH34_2+", sym: "[Cu(NH3)4]", charge: 2, name: "四氨合銅離子", stem: "四氨合銅(II)", aliases: ["銅氨離子"], cat: "poly" },
 
-      { id: "Al3+", sym: "Al", charge: 3, name: "鋁離子", stem: "鋁", cat: "3" },
-      { id: "Ga3+", sym: "Ga", charge: 3, name: "鎵離子", stem: "鎵", cat: "3" },
-      { id: "Sc3+", sym: "Sc", charge: 3, name: "鈧離子", stem: "鈧", cat: "3" },
-      { id: "Fe3+", sym: "Fe", charge: 3, name: "鐵離子", stem: "鐵", iupac: "鐵(III)", pair: "低價 Fe²⁺ 亞鐵", cat: "3" },
-      { id: "Cr3+", sym: "Cr", charge: 3, name: "鉻離子", stem: "鉻", iupac: "鉻(III)", pair: "低價 Cr²⁺ 亞鉻", cat: "3" },
-      { id: "Mn3+", sym: "Mn", charge: 3, name: "錳(III)離子", stem: "錳", iupac: "錳(III)", pair: "強氧化・易歧化", cat: "3" },
-      { id: "Co3+", sym: "Co", charge: 3, name: "鈷離子", stem: "鈷", iupac: "鈷(III)", pair: "極強氧化・多成錯鹽", cat: "3" },
-      { id: "Ni3+", sym: "Ni", charge: 3, name: "鎳(III)離子", stem: "鎳", iupac: "鎳(III)", pair: "極強氧化・極少單鹽", cat: "3" },
-      { id: "Au3+", sym: "Au", charge: 3, name: "金離子", stem: "金", iupac: "金(III)", pair: "低價 Au⁺ 亞金", cat: "3" },
-      { id: "Tl3+", sym: "Tl", charge: 3, name: "鉈離子", stem: "鉈", iupac: "鉈(III)", pair: "低價 Tl⁺ 亞鉈", cat: "3" },
-      { id: "Ti3+", sym: "Ti", charge: 3, name: "亞鈦(III)離子", stem: "亞鈦", iupac: "鈦(III)", isSub: true, pair: "強還原・高價 Ti⁴⁺", cat: "3" },
-      { id: "V3+", sym: "V", charge: 3, name: "釩(III)離子", stem: "釩", iupac: "釩(III)", pair: "低價 V²⁺ 亞釩", cat: "3" },
-      { id: "Ce3+", sym: "Ce", charge: 3, name: "亞鈰離子", stem: "亞鈰", iupac: "鈰(III)", isSub: true, pair: "高價 Ce⁴⁺", cat: "3" },
-      { id: "Sb3+", sym: "Sb", charge: 3, name: "亞銻離子", stem: "亞銻", iupac: "銻(III)", isSub: true, pair: "高價 Sb(V)", cat: "3" },
-      { id: "Bi3+", sym: "Bi", charge: 3, name: "鉍離子", stem: "鉍", iupac: "鉍(III)", cat: "3" },
+      { id: "Al3+", sym: "Al", charge: 3, name: "鋁離子", stem: "鋁", aliases: ["aluminum", "aluminium"], cat: "3" },
+      { id: "Ga3+", sym: "Ga", charge: 3, name: "鎵離子", stem: "鎵", aliases: ["gallium"], cat: "3" },
+      { id: "Sc3+", sym: "Sc", charge: 3, name: "鈧離子", stem: "鈧", aliases: ["scandium"], cat: "3" },
+      { id: "Fe3+", sym: "Fe", charge: 3, name: "鐵離子", stem: "鐵", iupac: "鐵(III)", pair: "低價 Fe²⁺ 亞鐵", aliases: ["三價鐵", "正鐵", "ferric"], cat: "3" },
+      { id: "Cr3+", sym: "Cr", charge: 3, name: "鉻離子", stem: "鉻", iupac: "鉻(III)", pair: "低價 Cr²⁺ 亞鉻", aliases: ["三價鉻", "chromic"], cat: "3" },
+      { id: "Mn3+", sym: "Mn", charge: 3, name: "錳(III)離子", stem: "錳", iupac: "錳(III)", pair: "低價 Mn²⁺", aliases: ["三價錳"], cat: "3" },
+      { id: "Co3+", sym: "Co", charge: 3, name: "鈷離子", stem: "鈷", iupac: "鈷(III)", pair: "低價 Co²⁺ 亞鈷", aliases: ["三價鈷", "cobaltic"], cat: "3" },
+      { id: "Ni3+", sym: "Ni", charge: 3, name: "鎳(III)離子", stem: "鎳", iupac: "鎳(III)", pair: "低價 Ni²⁺ 亞鎳", aliases: ["三價鎳"], cat: "3" },
+      { id: "Au3+", sym: "Au", charge: 3, name: "金離子", stem: "金", iupac: "金(III)", pair: "低價 Au⁺ 亞金", aliases: ["三價金", "auric"], cat: "3" },
+      { id: "Tl3+", sym: "Tl", charge: 3, name: "鉈離子", stem: "鉈", iupac: "鉈(III)", pair: "低價 Tl⁺ 亞鉈", aliases: ["三價鉈"], cat: "3" },
+      { id: "Ti3+", sym: "Ti", charge: 3, name: "亞鈦(III)離子", stem: "亞鈦", iupac: "鈦(III)", isSub: true, pair: "高價 Ti⁴⁺", aliases: ["三價鈦"], cat: "3" },
+      { id: "V3+", sym: "V", charge: 3, name: "釩(III)離子", stem: "釩", iupac: "釩(III)", pair: "低價 V²⁺ 亞釩", aliases: ["三價釩"], cat: "3" },
+      { id: "Ce3+", sym: "Ce", charge: 3, name: "亞鈰離子", stem: "亞鈰", iupac: "鈰(III)", isSub: true, pair: "高價 Ce⁴⁺", aliases: ["三價鈰"], cat: "3" },
+      { id: "Sb3+", sym: "Sb", charge: 3, name: "亞銻離子", stem: "亞銻", iupac: "銻(III)", isSub: true, pair: "高價 Sb(V)", aliases: ["三價銻"], cat: "3" },
+      { id: "Bi3+", sym: "Bi", charge: 3, name: "鉍離子", stem: "鉍", iupac: "鉍(III)", aliases: ["三價鉍"], cat: "3" },
 
-      { id: "Sn4+", sym: "Sn", charge: 4, name: "錫離子", stem: "錫", iupac: "錫(IV)", pair: "低價 Sn²⁺ 亞錫", cat: "4" },
-      { id: "Pb4+", sym: "Pb", charge: 4, name: "鉛(IV)離子", stem: "正鉛", iupac: "鉛(IV)", pair: "強氧化・低價 Pb²⁺", cat: "4" },
-      { id: "Pt4+", sym: "Pt", charge: 4, name: "鉑離子", stem: "鉑", iupac: "鉑(IV)", pair: "低價 Pt²⁺ 亞鉑", cat: "4" },
-      { id: "Ti4+", sym: "Ti", charge: 4, name: "鈦離子", stem: "鈦", iupac: "鈦(IV)", pair: "易水解・多為共價", cat: "4" },
-      { id: "Mn4+", sym: "Mn", charge: 4, name: "錳(IV)離子", stem: "四價錳", iupac: "錳(IV)", pair: "強氧化・主要為 MnO₂", cat: "4" },
-      { id: "Ce4+", sym: "Ce", charge: 4, name: "鈰離子", stem: "鈰", iupac: "鈰(IV)", pair: "強氧化・低價 Ce³⁺", cat: "4" },
-      { id: "Zr4+", sym: "Zr", charge: 4, name: "鋯離子", stem: "鋯", iupac: "鋯(IV)", cat: "4" }
+      { id: "Sn4+", sym: "Sn", charge: 4, name: "錫離子", stem: "錫", iupac: "錫(IV)", pair: "低價 Sn²⁺ 亞錫", aliases: ["四價錫", "stannic"], cat: "4" },
+      { id: "Pb4+", sym: "Pb", charge: 4, name: "鉛(IV)離子", stem: "正鉛", iupac: "鉛(IV)", pair: "低價 Pb²⁺ 亞鉛", aliases: ["四價鉛", "plumbic"], cat: "4" },
+      { id: "Pt4+", sym: "Pt", charge: 4, name: "鉑離子", stem: "鉑", iupac: "鉑(IV)", pair: "低價 Pt²⁺ 亞鉑", aliases: ["四價鉑", "platinic"], cat: "4" },
+      { id: "Ti4+", sym: "Ti", charge: 4, name: "鈦離子", stem: "鈦", iupac: "鈦(IV)", pair: "低價 Ti³⁺", aliases: ["四價鈦"], cat: "4" },
+      { id: "Mn4+", sym: "Mn", charge: 4, name: "錳(IV)離子", stem: "四價錳", iupac: "錳(IV)", aliases: ["四價錳"], cat: "4" },
+      { id: "Ce4+", sym: "Ce", charge: 4, name: "鈰離子", stem: "鈰", iupac: "鈰(IV)", pair: "低價 Ce³⁺ 亞鈰", aliases: ["四價鈰"], cat: "4" },
+      { id: "Zr4+", sym: "Zr", charge: 4, name: "鋯離子", stem: "鋯", iupac: "鋯(IV)", aliases: ["四價鋯"], cat: "4" }
     ];
 
     const ANIONS = [
-      { id: "H-", sym: "H", charge: -1, name: "氫負離子", prefix: "氫化", pair: "強鹼強還原", cat: "-1" },
-      { id: "F-", sym: "F", charge: -1, name: "氟離子", prefix: "氟化", cat: "-1" },
-      { id: "Cl-", sym: "Cl", charge: -1, name: "氯離子", prefix: "氯化", cat: "-1" },
-      { id: "Br-", sym: "Br", charge: -1, name: "溴離子", prefix: "溴化", cat: "-1" },
-      { id: "I-", sym: "I", charge: -1, name: "碘離子", prefix: "碘化", cat: "-1" },
-      { id: "OH-", sym: "OH", charge: -1, name: "氫氧根", prefix: "氫氧化", multiWrap: true, cat: "-1" },
-      { id: "CN-", sym: "CN", charge: -1, name: "氰根", prefix: "氰化", multiWrap: true, cat: "-1" },
-      { id: "OCN-", sym: "OCN", charge: -1, name: "氰酸根", prefix: "氰酸", isAcid: true, multiWrap: true, cat: "oxy" },
-      { id: "SCN-", sym: "SCN", charge: -1, name: "硫氰酸根", prefix: "硫氰酸", isAcid: true, multiWrap: true, cat: "oxy" },
-      { id: "HS-", sym: "HS", charge: -1, name: "硫氫根", prefix: "硫氫化", multiWrap: true, cat: "-1" },
-      { id: "O2-", sym: "O2", charge: -1, name: "超氧根", prefix: "超氧化", multiWrap: true, pair: "僅配活潑大陽離子", cat: "-1" },
-      { id: "I3-", sym: "I3", charge: -1, name: "三碘離子", prefix: "三碘化", multiWrap: true, pair: "需大尺寸陽離子", cat: "-1" },
-      { id: "N3-", sym: "N3", charge: -1, name: "疊氮根", prefix: "疊氮化", multiWrap: true, cat: "-1" },
+      { id: "H-", sym: "H", charge: -1, name: "氫負離子", prefix: "氫化", aliases: ["hydride"], cat: "-1" },
+      { id: "F-", sym: "F", charge: -1, name: "氟離子", prefix: "氟化", aliases: ["fluoride"], cat: "-1" },
+      { id: "Cl-", sym: "Cl", charge: -1, name: "氯離子", prefix: "氯化", aliases: ["chloride"], cat: "-1" },
+      { id: "Br-", sym: "Br", charge: -1, name: "溴離子", prefix: "溴化", aliases: ["bromide"], cat: "-1" },
+      { id: "I-", sym: "I", charge: -1, name: "碘離子", prefix: "碘化", aliases: ["iodide"], cat: "-1" },
+      { id: "OH-", sym: "OH", charge: -1, name: "氫氧根", prefix: "氫氧化", aliases: ["hydroxide"], cat: "-1" },
+      { id: "CN-", sym: "CN", charge: -1, name: "氰根", prefix: "氰化", aliases: ["cyanide"], cat: "-1" },
+      { id: "OCN-", sym: "OCN", charge: -1, name: "氰酸根", prefix: "氰酸", isAcid: true, aliases: ["cyanate"], cat: "oxy" },
+      { id: "SCN-", sym: "SCN", charge: -1, name: "硫氰酸根", prefix: "硫氰酸", isAcid: true, aliases: ["thiocyanate"], cat: "oxy" },
+      { id: "HS-", sym: "HS", charge: -1, name: "硫氫根", prefix: "硫氫化", aliases: ["硫化氫根", "bisulfide", "hydrosulfide"], cat: "-1" },
+      { id: "O2-", sym: "O2", charge: -1, name: "超氧根", prefix: "超氧化", pair: "雙聚不可約", aliases: ["superoxide"], cat: "-1" },
+      { id: "I3-", sym: "I3", charge: -1, name: "三碘離子", prefix: "三碘化", aliases: ["triiodide"], cat: "-1" },
+      { id: "N3-", sym: "N3", charge: -1, name: "疊氮根", prefix: "疊氮化", aliases: ["azide"], cat: "-1" },
 
-      { id: "ClO-", sym: "ClO", charge: -1, name: "次氯酸根", prefix: "次氯酸", isSub: true, isAcid: true, multiWrap: true, pair: "Cl +1 價", cat: "oxy" },
-      { id: "ClO2-", sym: "ClO2", charge: -1, name: "亞氯酸根", prefix: "亞氯酸", isSub: true, isAcid: true, multiWrap: true, pair: "Cl +3 價", cat: "oxy" },
-      { id: "ClO3-", sym: "ClO3", charge: -1, name: "氯酸根", prefix: "氯酸", isAcid: true, multiWrap: true, pair: "Cl +5 價", cat: "oxy" },
-      { id: "ClO4-", sym: "ClO4", charge: -1, name: "過氯酸根", prefix: "過氯酸", isAcid: true, multiWrap: true, pair: "Cl +7 價", cat: "oxy" },
-      { id: "BrO-", sym: "BrO", charge: -1, name: "次溴酸根", prefix: "次溴酸", isSub: true, isAcid: true, multiWrap: true, pair: "Br +1 價", cat: "oxy" },
-      { id: "BrO2-", sym: "BrO2", charge: -1, name: "亞溴酸根", prefix: "亞溴酸", isSub: true, isAcid: true, multiWrap: true, pair: "Br +3・極不穩定", cat: "oxy" },
-      { id: "BrO3-", sym: "BrO3", charge: -1, name: "溴酸根", prefix: "溴酸", isAcid: true, multiWrap: true, pair: "Br +5 價", cat: "oxy" },
-      { id: "BrO4-", sym: "BrO4", charge: -1, name: "過溴酸根", prefix: "過溴酸", isAcid: true, multiWrap: true, pair: "Br +7 價", cat: "oxy" },
-      { id: "IO-", sym: "IO", charge: -1, name: "次碘酸根", prefix: "次碘酸", isSub: true, isAcid: true, multiWrap: true, pair: "I +1 價", cat: "oxy" },
-      { id: "IO2-", sym: "IO2", charge: -1, name: "亞碘酸根", prefix: "亞碘酸", isSub: true, isAcid: true, multiWrap: true, pair: "I +3・極不穩定", cat: "oxy" },
-      { id: "IO3-", sym: "IO3", charge: -1, name: "碘酸根", prefix: "碘酸", isAcid: true, multiWrap: true, pair: "I +5 價", cat: "oxy" },
-      { id: "IO4-", sym: "IO4", charge: -1, name: "過碘酸根", prefix: "過碘酸", isAcid: true, multiWrap: true, pair: "I +7 價", cat: "oxy" },
+      { id: "ClO-", sym: "ClO", charge: -1, name: "次氯酸根", prefix: "次氯酸", isSub: true, isAcid: true, pair: "Cl +1 價", aliases: ["ocl", "ocl-", "hypochlorite"], cat: "oxy" },
+      { id: "ClO2-", sym: "ClO2", charge: -1, name: "亞氯酸根", prefix: "亞氯酸", isSub: true, isAcid: true, pair: "Cl +3 價", aliases: ["chlorite"], cat: "oxy" },
+      { id: "ClO3-", sym: "ClO3", charge: -1, name: "氯酸根", prefix: "氯酸", isAcid: true, pair: "Cl +5 價", aliases: ["chlorate"], cat: "oxy" },
+      { id: "ClO4-", sym: "ClO4", charge: -1, name: "過氯酸根", prefix: "過氯酸", isAcid: true, pair: "Cl +7 價", aliases: ["perchlorate"], cat: "oxy" },
+      { id: "BrO-", sym: "BrO", charge: -1, name: "次溴酸根", prefix: "次溴酸", isSub: true, isAcid: true, pair: "Br +1 價", aliases: ["obr", "hypobromite"], cat: "oxy" },
+      { id: "BrO2-", sym: "BrO2", charge: -1, name: "亞溴酸根", prefix: "亞溴酸", isSub: true, isAcid: true, pair: "Br +3 價", aliases: ["bromite"], cat: "oxy" },
+      { id: "BrO3-", sym: "BrO3", charge: -1, name: "溴酸根", prefix: "溴酸", isAcid: true, pair: "Br +5 價", aliases: ["bromate"], cat: "oxy" },
+      { id: "BrO4-", sym: "BrO4", charge: -1, name: "過溴酸根", prefix: "過溴酸", isAcid: true, pair: "Br +7 價", aliases: ["perbromate"], cat: "oxy" },
+      { id: "IO-", sym: "IO", charge: -1, name: "次碘酸根", prefix: "次碘酸", isSub: true, isAcid: true, pair: "I +1 價", aliases: ["oi", "hypoiodite"], cat: "oxy" },
+      { id: "IO2-", sym: "IO2", charge: -1, name: "亞碘酸根", prefix: "亞碘酸", isSub: true, isAcid: true, pair: "I +3 價", aliases: ["iodite"], cat: "oxy" },
+      { id: "IO3-", sym: "IO3", charge: -1, name: "碘酸根", prefix: "碘酸", isAcid: true, pair: "I +5 價", aliases: ["iodate"], cat: "oxy" },
+      { id: "IO4-", sym: "IO4", charge: -1, name: "過碘酸根", prefix: "過碘酸", isAcid: true, pair: "I +7 價", aliases: ["periodate"], cat: "oxy" },
 
-      { id: "NO2-", sym: "NO2", charge: -1, name: "亞硝酸根", prefix: "亞硝酸", isSub: true, isAcid: true, multiWrap: true, pair: "高價 NO₃⁻", cat: "oxy" },
-      { id: "NO3-", sym: "NO3", charge: -1, name: "硝酸根", prefix: "硝酸", isAcid: true, multiWrap: true, pair: "低價 NO₂⁻ 亞硝酸", cat: "oxy" },
-      { id: "HSO3-", sym: "HSO3", charge: -1, name: "亞硫酸氫根", prefix: "亞硫酸氫", isSub: true, multiWrap: true, cat: "oxy" },
-      { id: "HSO4-", sym: "HSO4", charge: -1, name: "硫酸氫根", prefix: "硫酸氫", multiWrap: true, cat: "oxy" },
-      { id: "HCO3-", sym: "HCO3", charge: -1, name: "碳酸氫根", prefix: "碳酸氫", multiWrap: true, cat: "oxy" },
-      { id: "H2PO2-", sym: "H2PO2", charge: -1, name: "次磷酸根", prefix: "次磷酸", isSub: true, isAcid: true, multiWrap: true, pair: "P +1 價", cat: "oxy" },
-      { id: "H2PO4-", sym: "H2PO4", charge: -1, name: "磷酸二氫根", prefix: "磷酸二氫", multiWrap: true, cat: "oxy" },
-      { id: "MnO4-", sym: "MnO4", charge: -1, name: "過錳酸根", prefix: "過錳酸", isAcid: true, multiWrap: true, pair: "強氧化・Mn +7", cat: "oxy" },
-      { id: "AlO2-", sym: "AlO2", charge: -1, name: "偏鋁酸根", prefix: "偏鋁酸", multiWrap: true, cat: "oxy" },
-      { id: "AlOH4-", sym: "[Al(OH)4]", charge: -1, name: "四羥合鋁酸根", prefix: "四羥合鋁酸", isComplex: true, cat: "complex" },
-      { id: "CH3COO-", sym: "CH3COO", charge: -1, name: "醋酸根（乙酸根）", prefix: "醋酸", organicFirst: true, isAcid: true, multiWrap: true, cat: "complex" },
-      { id: "HCOO-", sym: "HCOO", charge: -1, name: "甲酸根", prefix: "甲酸", organicFirst: true, isAcid: true, multiWrap: true, cat: "complex" },
-      { id: "C6H5COO-", sym: "C6H5COO", charge: -1, name: "苯甲酸根", prefix: "苯甲酸", organicFirst: true, isAcid: true, multiWrap: true, cat: "complex" },
+      { id: "NO2-", sym: "NO2", charge: -1, name: "亞硝酸根", prefix: "亞硝酸", isSub: true, isAcid: true, pair: "高價 NO₃⁻", aliases: ["nitrite"], cat: "oxy" },
+      { id: "NO3-", sym: "NO3", charge: -1, name: "硝酸根", prefix: "硝酸", isAcid: true, pair: "低價 NO₂⁻ 亞硝酸", aliases: ["nitrate"], cat: "oxy" },
+      { id: "HSO3-", sym: "HSO3", charge: -1, name: "亞硫酸氫根", prefix: "亞硫酸氫", isSub: true, aliases: ["bisulfite"], cat: "oxy" },
+      { id: "HSO4-", sym: "HSO4", charge: -1, name: "硫酸氫根", prefix: "硫酸氫", aliases: ["bisulfate"], cat: "oxy" },
+      { id: "HCO3-", sym: "HCO3", charge: -1, name: "碳酸氫根", prefix: "碳酸氫", aliases: ["重碳酸根", "bicarbonate"], cat: "oxy" },
+      { id: "H2PO2-", sym: "H2PO2", charge: -1, name: "次磷酸根", prefix: "次磷酸", isSub: true, isAcid: true, pair: "P +1 價", aliases: ["hypophosphite"], cat: "oxy" },
+      { id: "H2PO4-", sym: "H2PO4", charge: -1, name: "磷酸二氫根", prefix: "磷酸二氫", aliases: ["dihydrogenphosphate"], cat: "oxy" },
+      { id: "MnO4-", sym: "MnO4", charge: -1, name: "過錳酸根", prefix: "過錳酸", isAcid: true, pair: "Mn +7 價", aliases: ["高錳酸根", "permanganate"], cat: "oxy" },
+      { id: "AlO2-", sym: "AlO2", charge: -1, name: "偏鋁酸根", prefix: "偏鋁酸", aliases: ["aluminate"], cat: "oxy" },
+      { id: "AlOH4-", sym: "[Al(OH)4]", charge: -1, name: "四羥合鋁酸根", prefix: "四羥合鋁酸", aliases: ["鋁酸根"], cat: "complex" },
+      { id: "CH3COO-", sym: "CH3COO", charge: -1, name: "醋酸根（乙酸根）", prefix: "醋酸", organicFirst: true, isAcid: true, aliases: ["aco", "aco-", "c2h3o2", "acetate"], cat: "complex" },
+      { id: "HCOO-", sym: "HCOO", charge: -1, name: "甲酸根", prefix: "甲酸", organicFirst: true, isAcid: true, aliases: ["蟻酸根", "formate"], cat: "complex" },
+      { id: "C6H5COO-", sym: "C6H5COO", charge: -1, name: "苯甲酸根", prefix: "苯甲酸", organicFirst: true, isAcid: true, aliases: ["安息香酸根", "benzoate"], cat: "complex" },
 
-      { id: "O2--", sym: "O", charge: -2, name: "氧離子", prefix: "氧化", cat: "-2" },
-      { id: "O2_2-", sym: "O2", charge: -2, name: "過氧根", prefix: "過氧化", multiWrap: true, pair: "雙聚不可約", cat: "-2" },
-      { id: "S2--", sym: "S", charge: -2, name: "硫離子", prefix: "硫化", cat: "-2" },
-      { id: "S2_2-", sym: "S2", charge: -2, name: "二硫離子（過硫）", prefix: "二硫化", multiWrap: true, pair: "如黃鐵礦 FeS₂", cat: "-2" },
-      { id: "Se2-", sym: "Se", charge: -2, name: "硒離子", prefix: "硒化", cat: "-2" },
-      { id: "Te2-", sym: "Te", charge: -2, name: "碲離子", prefix: "碲化", cat: "-2" },
-      { id: "C2_2-", sym: "C2", charge: -2, name: "碳化二離子", prefix: "碳化", multiWrap: true, pair: "如電石 CaC₂", cat: "-2" },
-      { id: "SO3_2-", sym: "SO3", charge: -2, name: "亞硫酸根", prefix: "亞硫酸", isSub: true, isAcid: true, multiWrap: true, pair: "高價 SO₄²⁻", cat: "oxy" },
-      { id: "SO4_2-", sym: "SO4", charge: -2, name: "硫酸根", prefix: "硫酸", isAcid: true, multiWrap: true, pair: "低價 SO₃²⁻ 亞硫酸", cat: "oxy" },
-      { id: "S2O3_2-", sym: "S2O3", charge: -2, name: "硫代硫酸根", prefix: "硫代硫酸", isAcid: true, multiWrap: true, cat: "oxy" },
-      { id: "S2O5_2-", sym: "S2O5", charge: -2, name: "焦亞硫酸根", prefix: "焦亞硫酸", isSub: true, isAcid: true, multiWrap: true, cat: "oxy" },
-      { id: "S2O8_2-", sym: "S2O8", charge: -2, name: "過二硫酸根", prefix: "過二硫酸", isAcid: true, multiWrap: true, cat: "oxy" },
-      { id: "N2O2_2-", sym: "N2O2", charge: -2, name: "次硝酸根", prefix: "次硝酸", isSub: true, isAcid: true, multiWrap: true, pair: "N +1 價", cat: "oxy" },
-      { id: "CO3_2-", sym: "CO3", charge: -2, name: "碳酸根", prefix: "碳酸", isAcid: true, multiWrap: true, cat: "oxy" },
-      { id: "C2O4_2-", sym: "C2O4", charge: -2, name: "草酸根", prefix: "草酸", isAcid: true, multiWrap: true, cat: "complex" },
-      { id: "SiO3_2-", sym: "SiO3", charge: -2, name: "矽酸根", prefix: "矽酸", isAcid: true, multiWrap: true, cat: "oxy" },
-      { id: "HPO3_2-", sym: "HPO3", charge: -2, name: "亞磷酸根", prefix: "亞磷酸", isSub: true, isAcid: true, multiWrap: true, pair: "P +3 價", cat: "oxy" },
-      { id: "HPO4_2-", sym: "HPO4", charge: -2, name: "磷酸氫根", prefix: "磷酸氫", multiWrap: true, cat: "oxy" },
-      { id: "SeO3_2-", sym: "SeO3", charge: -2, name: "亞硒酸根", prefix: "亞硒酸", isSub: true, isAcid: true, multiWrap: true, pair: "高價 SeO₄²⁻", cat: "oxy" },
-      { id: "SeO4_2-", sym: "SeO4", charge: -2, name: "硒酸根", prefix: "硒酸", isAcid: true, multiWrap: true, cat: "oxy" },
-      { id: "MnO4_2-", sym: "MnO4", charge: -2, name: "錳酸根", prefix: "錳酸", isAcid: true, multiWrap: true, pair: "Mn +6 價", cat: "oxy" },
-      { id: "CrO4_2-", sym: "CrO4", charge: -2, name: "鉻酸根", prefix: "鉻酸", isAcid: true, multiWrap: true, cat: "oxy" },
-      { id: "Cr2O7_2-", sym: "Cr2O7", charge: -2, name: "重鉻酸根", prefix: "重鉻酸", isAcid: true, multiWrap: true, cat: "oxy" },
-      { id: "FeO4_2-", sym: "FeO4", charge: -2, name: "高鐵酸根", prefix: "高鐵酸", isAcid: true, multiWrap: true, pair: "極強氧化・Fe +6", cat: "oxy" },
-      { id: "ZnO2_2-", sym: "ZnO2", charge: -2, name: "鋅酸根", prefix: "鋅酸", multiWrap: true, cat: "oxy" },
-      { id: "SnO2_2-", sym: "SnO2", charge: -2, name: "亞錫酸根", prefix: "亞錫酸", isSub: true, multiWrap: true, cat: "oxy" },
-      { id: "B4O7_2-", sym: "B4O7", charge: -2, name: "四硼酸根", prefix: "四硼酸", isAcid: true, multiWrap: true, cat: "oxy" },
+      { id: "O2--", sym: "O", charge: -2, name: "氧離子", prefix: "氧化", aliases: ["oxide"], cat: "-2" },
+      { id: "O2_2-", sym: "O2", charge: -2, name: "過氧根", prefix: "過氧化", pair: "雙聚不可約", aliases: ["peroxide", "過氧離子"], cat: "-2" },
+      { id: "S2--", sym: "S", charge: -2, name: "硫離子", prefix: "硫化", aliases: ["sulfide"], cat: "-2" },
+      { id: "S2_2-", sym: "S2", charge: -2, name: "二硫離子（過硫）", prefix: "二硫化", pair: "如黃鐵礦 FeS₂", aliases: ["disulfide"], cat: "-2" },
+      { id: "Se2-", sym: "Se", charge: -2, name: "硒離子", prefix: "硒化", aliases: ["selenide"], cat: "-2" },
+      { id: "Te2-", sym: "Te", charge: -2, name: "碲離子", prefix: "碲化", aliases: ["telluride"], cat: "-2" },
+      { id: "C2_2-", sym: "C2", charge: -2, name: "碳化二離子", prefix: "碳化", pair: "如電石 CaC₂", aliases: ["乙炔根", "carbide", "acetylide"], cat: "-2" },
+      { id: "SO3_2-", sym: "SO3", charge: -2, name: "亞硫酸根", prefix: "亞硫酸", isSub: true, isAcid: true, pair: "高價 SO₄²⁻", aliases: ["sulfite"], cat: "oxy" },
+      { id: "SO4_2-", sym: "SO4", charge: -2, name: "硫酸根", prefix: "硫酸", isAcid: true, pair: "低價 SO₃²⁻ 亞硫酸", aliases: ["sulfate"], cat: "oxy" },
+      { id: "S2O3_2-", sym: "S2O3", charge: -2, name: "硫代硫酸根", prefix: "硫代硫酸", isAcid: true, aliases: ["海波", "thiosulfate"], cat: "oxy" },
+      { id: "S2O5_2-", sym: "S2O5", charge: -2, name: "焦亞硫酸根", prefix: "焦亞硫酸", isSub: true, isAcid: true, aliases: ["metabisulfite"], cat: "oxy" },
+      { id: "S2O8_2-", sym: "S2O8", charge: -2, name: "過二硫酸根", prefix: "過二硫酸", isAcid: true, aliases: ["persulfate"], cat: "oxy" },
+      { id: "N2O2_2-", sym: "N2O2", charge: -2, name: "次硝酸根", prefix: "次硝酸", isSub: true, isAcid: true, pair: "N +1 價", aliases: ["hyponitrite"], cat: "oxy" },
+      { id: "CO3_2-", sym: "CO3", charge: -2, name: "碳酸根", prefix: "碳酸", isAcid: true, aliases: ["carbonate"], cat: "oxy" },
+      { id: "C2O4_2-", sym: "C2O4", charge: -2, name: "草酸根", prefix: "草酸", isAcid: true, aliases: ["oxalate"], cat: "complex" },
+      { id: "SiO3_2-", sym: "SiO3", charge: -2, name: "矽酸根", prefix: "矽酸", isAcid: true, aliases: ["silicate"], cat: "oxy" },
+      { id: "HPO3_2-", sym: "HPO3", charge: -2, name: "亞磷酸根", prefix: "亞磷酸", isSub: true, isAcid: true, pair: "P +3 價", aliases: ["phosphite"], cat: "oxy" },
+      { id: "HPO4_2-", sym: "HPO4", charge: -2, name: "磷酸氫根", prefix: "磷酸氫", aliases: ["hydrogenphosphate"], cat: "oxy" },
+      { id: "SeO3_2-", sym: "SeO3", charge: -2, name: "亞硒酸根", prefix: "亞硒酸", isSub: true, isAcid: true, pair: "高價 SeO₄²⁻", aliases: ["selenite"], cat: "oxy" },
+      { id: "SeO4_2-", sym: "SeO4", charge: -2, name: "硒酸根", prefix: "硒酸", isAcid: true, aliases: ["selenate"], cat: "oxy" },
+      { id: "MnO4_2-", sym: "MnO4", charge: -2, name: "錳酸根", prefix: "錳酸", isAcid: true, pair: "Mn +6 價", aliases: ["manganate"], cat: "oxy" },
+      { id: "CrO4_2-", sym: "CrO4", charge: -2, name: "鉻酸根", prefix: "鉻酸", isAcid: true, aliases: ["chromate"], cat: "oxy" },
+      { id: "Cr2O7_2-", sym: "Cr2O7", charge: -2, name: "重鉻酸根", prefix: "重鉻酸", isAcid: true, aliases: ["dichromate"], cat: "oxy" },
+      { id: "FeO4_2-", sym: "FeO4", charge: -2, name: "高鐵酸根", prefix: "高鐵酸", isAcid: true, pair: "Fe +6 價", aliases: ["ferrate"], cat: "oxy" },
+      { id: "ZnO2_2-", sym: "ZnO2", charge: -2, name: "鋅酸根", prefix: "鋅酸", aliases: ["zincate"], cat: "oxy" },
+      { id: "SnO2_2-", sym: "SnO2", charge: -2, name: "亞錫酸根", prefix: "亞錫酸", isSub: true, aliases: ["stannite"], cat: "oxy" },
+      { id: "B4O7_2-", sym: "B4O7", charge: -2, name: "四硼酸根", prefix: "四硼酸", isAcid: true, aliases: ["硼砂", "tetraborate"], cat: "oxy" },
 
-      { id: "N3--", sym: "N", charge: -3, name: "氮離子", prefix: "氮化", cat: "-34" },
-      { id: "P3-", sym: "P", charge: -3, name: "磷離子", prefix: "磷化", cat: "-34" },
-      { id: "As3-", sym: "As", charge: -3, name: "砷離子", prefix: "砷化", cat: "-34" },
-      { id: "PO4_3-", sym: "PO4", charge: -3, name: "磷酸根", prefix: "磷酸", isAcid: true, multiWrap: true, cat: "-34" },
-      { id: "AsO3_3-", sym: "AsO3", charge: -3, name: "亞砷酸根", prefix: "亞砷酸", isSub: true, isAcid: true, multiWrap: true, pair: "As +3 價", cat: "-34" },
-      { id: "AsO4_3-", sym: "AsO4", charge: -3, name: "砷酸根", prefix: "砷酸", isAcid: true, multiWrap: true, cat: "-34" },
-      { id: "BO3_3-", sym: "BO3", charge: -3, name: "硼酸根", prefix: "硼酸", isAcid: true, multiWrap: true, cat: "-34" },
-      { id: "FeCN6_3-", sym: "[Fe(CN)6]", charge: -3, name: "鐵氰化根", prefix: "鐵氰化", isComplex: true, pair: "六氰合鐵(III)", cat: "complex" },
-      { id: "C4-", sym: "C", charge: -4, name: "碳離子", prefix: "碳化", cat: "-34" },
-      { id: "SiO4_4-", sym: "SiO4", charge: -4, name: "正矽酸根", prefix: "正矽酸", isAcid: true, multiWrap: true, cat: "-34" },
-      { id: "P2O7_4-", sym: "P2O7", charge: -4, name: "焦磷酸根", prefix: "焦磷酸", isAcid: true, multiWrap: true, cat: "-34" },
-      { id: "FeCN6_4-", sym: "[Fe(CN)6]", charge: -4, name: "亞鐵氰化根", prefix: "亞鐵氰化", isSub: true, isComplex: true, pair: "六氰合鐵(II)", cat: "complex" }
+      { id: "N3--", sym: "N", charge: -3, name: "氮離子", prefix: "氮化", aliases: ["nitride"], cat: "-34" },
+      { id: "P3-", sym: "P", charge: -3, name: "磷離子", prefix: "磷化", aliases: ["phosphide"], cat: "-34" },
+      { id: "As3-", sym: "As", charge: -3, name: "砷離子", prefix: "砷化", aliases: ["arsenide"], cat: "-34" },
+      { id: "PO4_3-", sym: "PO4", charge: -3, name: "磷酸根", prefix: "磷酸", isAcid: true, aliases: ["phosphate"], cat: "-34" },
+      { id: "AsO3_3-", sym: "AsO3", charge: -3, name: "亞砷酸根", prefix: "亞砷酸", isSub: true, isAcid: true, pair: "As +3 價", aliases: ["arsenite"], cat: "-34" },
+      { id: "AsO4_3-", sym: "AsO4", charge: -3, name: "砷酸根", prefix: "砷酸", isAcid: true, aliases: ["arsenate"], cat: "-34" },
+      { id: "BO3_3-", sym: "BO3", charge: -3, name: "硼酸根", prefix: "硼酸", isAcid: true, aliases: ["borate"], cat: "-34" },
+      { id: "FeCN6_3-", sym: "[Fe(CN)6]", charge: -3, name: "鐵氰化根", prefix: "鐵氰化", pair: "六氰合鐵(III)", aliases: ["赤血鹽", "ferricyanide"], cat: "complex" },
+      { id: "C4-", sym: "C", charge: -4, name: "碳離子", prefix: "碳化", aliases: ["carbide"], cat: "-34" },
+      { id: "SiO4_4-", sym: "SiO4", charge: -4, name: "正矽酸根", prefix: "正矽酸", isAcid: true, aliases: ["orthosilicate"], cat: "-34" },
+      { id: "P2O7_4-", sym: "P2O7", charge: -4, name: "焦磷酸根", prefix: "焦磷酸", isAcid: true, aliases: ["pyrophosphate"], cat: "-34" },
+      { id: "FeCN6_4-", sym: "[Fe(CN)6]", charge: -4, name: "亞鐵氰化根", prefix: "亞鐵氰化", isSub: true, pair: "六氰合鐵(II)", aliases: ["黃血鹽", "ferrocyanide"], cat: "complex" }
     ];
 
     /* ============================================================
-       2. 經典化合物知識庫
+       模組 4：統一離子搜尋索引（IonSearchIndex）
+       支援上下標、括號、羅馬數字 I~IV、中文價數、英文別名與重複正負號
        ============================================================ */
-    const COMPOUND_DB = {
-      "H+|H-": { formula: "H2", name: "氫氣", desc: "H⁺ 與 H⁻ 結合會形成最簡單的雙原子共價分子 H₂，為極輕的無色可燃氣體。" },
-      "H+|OH-": { formula: "H2O", name: "水", desc: "酸鹼中和的經典產物，地球上所有已知生命的溶劑基礎（共價分子）。" },
-      "H+|O2--": { formula: "H2O", name: "水", desc: "氫與氧形成的最穩定共價分子「水」。" },
-      "H+|O2_2-": { formula: "H2O2", name: "過氧化氫（雙氧水）", desc: "醫療消毒與溫和漂白劑，遇二氧化錳會迅速催化分解為氧氣與水。" },
-      "H+|HS-": { formula: "H2S", name: "硫化氫", desc: "無色、具腐敗臭雞蛋氣味的有毒氣體。H⁺ 與 HS⁻ 結合時氫原子必須合併寫作 H₂S（而非 HHS），屬於共價分子。" },
-      "H+|S2--": { formula: "H2S", name: "硫化氫", desc: "無色、帶臭雞蛋味的有毒氣體，溫泉區常可聞到其氣味（共價分子）。" },
-      "H+|HSO3-": { formula: "H2SO3", name: "亞硫酸", desc: "二氧化硫溶於水形成的弱酸，具漂白與還原性。", reality: { status: "unstable", badge: "⚠️ 僅存於水溶液／易分解", reason: "無法分離出純亞硫酸固體，常溫下會迅速分解為 H₂O 與 SO₂ 氣體。" } },
-      "H+|SO3_2-": { formula: "H2SO3", name: "亞硫酸", desc: "二氧化硫溶於水形成的弱酸，具漂白與還原性。", reality: { status: "unstable", badge: "⚠️ 僅存於水溶液／易分解", reason: "無法分離出純亞硫酸，極易分解回 H₂O + SO₂↑。" } },
-      "H+|HSO4-": { formula: "H2SO4", name: "硫酸", desc: "工業之母，濃硫酸具強烈脫水性、吸水性與氧化力（H⁺ + HSO₄⁻ 合併為 H₂SO₄）。" },
-      "H+|SO4_2-": { formula: "H2SO4", name: "硫酸", desc: "工業之母，濃硫酸具強烈脫水性、吸水性與氧化力。" },
-      "H+|HCO3-": { formula: "H2CO3", name: "碳酸", desc: "汽水與氣泡水的微酸來源（H⁺ + HCO₃⁻ 合併為 H₂CO₃）。", reality: { status: "unstable", badge: "⚠️ 極不穩定／易分解", reason: "常溫下極易分解為水與二氧化碳氣泡（H₂CO₃ ⇌ H₂O + CO₂↑）。" } },
-      "H+|CO3_2-": { formula: "H2CO3", name: "碳酸", desc: "二氧化碳溶於水形成的弱酸，為氣泡飲料的酸味來源。", reality: { status: "unstable", badge: "⚠️ 極不穩定／易分解", reason: "常溫下極易分解為水與二氧化碳氣體（H₂O + CO₂↑）。" } },
-      "H+|H2PO2-": { formula: "H3PO2", name: "次磷酸", desc: "強還原性一元弱酸，結構中有兩個氫直接接在磷原子上（合併寫作 H₃PO₂）。" },
-      "H+|HPO3_2-": { formula: "H3PO3", name: "亞磷酸", desc: "二元中強酸，具還原性（H⁺ 與 HPO₃²⁻ 合併寫作 H₃PO₃）。" },
-      "H+|H2PO4-": { formula: "H3PO4", name: "磷酸", desc: "可樂等飲料的常用酸味劑與除鏽劑（合併寫作 H₃PO₄）。" },
-      "H+|HPO4_2-": { formula: "H3PO4", name: "磷酸", desc: "常見三元中強酸，廣泛用於肥料與食品酸化劑（合併寫作 H₃PO₄）。" },
-      "H+|PO4_3-": { formula: "H3PO4", name: "磷酸", desc: "常見三元中強酸，常用於磷酸鹽肥料與可樂酸味劑。" },
-      "H+|N3--": { formula: "NH3", name: "氨氣", desc: "具強烈刺鼻臭味的鹼性氣體，傳統習慣寫作 NH₃ 而非 H₃N（共價分子）。" },
-      "H+|P3-": { formula: "PH3", name: "磷化氫（膦）", desc: "具大蒜腐魚臭味的劇毒自燃氣體，習慣寫作 PH₃（共價分子）。" },
-      "H+|As3-": { formula: "AsH3", name: "砷化氫（胂）", desc: "極劇毒的無色氣體，用於半導體製程，習慣寫作 AsH₃（共價分子）。" },
-      "H+|C4-": { formula: "CH4", name: "甲烷", desc: "天然氣與沼氣的主要成分，是最簡單的烷類共價分子，寫作 CH₄。" },
-      "H+|C2_2-": { formula: "C2H2", name: "乙炔（電石氣）", desc: "氧乙炔焊接用的高溫可燃氣體，含碳碳參鍵，寫作 C₂H₂。" },
-      "H+|CH3COO-": { formula: "CH3COOH", name: "醋酸（乙酸）", desc: "食用醋的主要有機酸成分，具刺激性酸味。" },
-      "H+|HCOO-": { formula: "HCOOH", name: "甲酸（蟻酸）", desc: "螞蟻與蜜蜂毒液中含有的刺激性有機弱酸。" },
-      "H+|C6H5COO-": { formula: "C6H5COOH", name: "苯甲酸（安息香酸）", desc: "常見食品防腐劑苯甲酸鈉的母體有機酸。" },
-      "H+|Cl-": { name: "氯化氫（鹽酸）", desc: "溶於水即為強酸「鹽酸」，也是人類胃酸的主要成分。" },
-      "H+|NO3-": { name: "硝酸", desc: "強酸與強氧化劑，能溶解銅並產生紅棕色二氧化氮氣體。" },
-      "H+|NO2-": { name: "亞硝酸", desc: "僅存在於低溫稀溶液的弱酸。", reality: { status: "unstable", badge: "⚠️ 極不穩定／易歧化", reason: "常溫下會迅速歧化分解為硝酸、一氧化氮與水（3HNO₂ → HNO₃ + 2NO↑ + H₂O）。" } },
-      "H+|ClO-": { name: "次氯酸", desc: "殺菌力極強的弱酸，是漂白水與次氯酸水的有效殺菌成分。", reality: { status: "unstable", badge: "⚠️ 僅存於溶液／見光分解", reason: "無法分離出純物質，受光照會分解為鹽酸與氧氣（2HClO → 2HCl + O₂↑）。" } },
-      "H+|N3-": { name: "疊氮酸", desc: "具強烈毒性與爆炸性的無色揮發性液體。", reality: { status: "unstable", badge: "⚠️ 極不穩定／易爆炸", reason: "純疊氮酸對撞擊與受熱極敏感，易劇烈分解爆炸。" } },
+    const IonSearchIndex = {
+      ROMAN_MAP: { 1: "i", 2: "ii", 3: "iii", 4: "iv" },
+      ZH_NUM: { 1: "一", 2: "二", 3: "三", 4: "四" },
 
-      "Na+|Cl-": { name: "氯化鈉", desc: "日常生活中的「食鹽」，為典型的立方體離子晶體。" },
-      "Na+|OH-": { name: "氫氧化鈉（燒鹼）", desc: "強鹼，又稱苛性鈉，常用於手工肥皂、通樂與酸鹼滴定。" },
-      "Na+|HCO3-": { name: "碳酸氫鈉（小蘇打）", desc: "烘焙膨鬆劑與胃酸中和劑，受熱會釋放二氧化碳。" },
-      "Na+|CO3_2-": { name: "碳酸鈉（純鹼／蘇打）", desc: "製造玻璃與洗滌劑的重要化工原料，水溶液呈鹼性。" },
-      "Na+|ClO-": { name: "次氯酸鈉", desc: "家用含氯漂白水主要成分，切勿與鹽酸混用以免產生劇毒氯氣。" },
-      "Na+|NO2-": { name: "亞硝酸鈉", desc: "香腸與培根的食品保色及防肉毒桿菌添加劑，過量有毒。" },
-      "Na+|SO3_2-": { name: "亞硫酸鈉", desc: "常見還原劑與去氯劑，廣泛用於造紙與食品抗氧化。" },
-      "Na+|S2O3_2-": { name: "硫代硫酸鈉（海波）", desc: "傳統底片定影劑與水族除氯劑，遇酸會析出淡黃色硫沉澱。" },
-      "Na+|O2_2-": { name: "過氧化鈉", desc: "淡黃色固體，由 Na⁺ 與雙聚過氧根 O₂²⁻ 構成（不可約分），能吸收二氧化碳並釋放氧氣，曾用於潛艇供氧。" },
-      "Na+|CH3COO-": { name: "醋酸鈉", desc: "重複使用式結晶暖暖包與緩衝溶液的經典原料。" },
-      "K+|MnO4-": { name: "過錳酸鉀", desc: "深紫色晶體與強氧化劑，溶於水呈鮮豔紫紅色。" },
-      "K+|Cr2O7_2-": { name: "重鉻酸鉀", desc: "亮橘紅色晶體，酸性條件下可將酒精氧化並轉為綠色 Cr³⁺。" },
-      "K+|ClO3-": { name: "氯酸鉀", desc: "強氧化劑，加二氧化錳加熱為實驗室經典製氧法。" },
-      "K+|NO3-": { name: "硝酸鉀（硝石）", desc: "傳統黑火藥氧化劑成分，也是優質氮鉀複合肥料。" },
-      "K+|I-": { name: "碘化鉀", desc: "幫助碘單質溶於水形成碘液，亦用於甲狀腺輻射防護。" },
-      "K+|O2-": { name: "超氧化鉀", desc: "黃色固體，吸收 CO₂ 放出 O₂ 的效率極高，用於太空梭與礦工自救器。" },
-      "K+|FeCN6_4-": { name: "亞鐵氰化鉀（黃血鹽）", desc: "淡黃色結晶，遇 Fe³⁺ 會生成深藍色的「普魯士藍」沉澱。" },
-      "K+|FeCN6_3-": { name: "鐵氰化鉀（赤血鹽）", desc: "暗紅色結晶，可用來檢驗亞鐵離子 Fe²⁺，也是藍曬攝影感光劑。" },
-      "Ca2+|CO3_2-": { name: "碳酸鈣", desc: "大理石、石灰岩、珍珠與貝殼的主要成分，遇酸冒 CO₂ 氣泡。" },
-      "Ca2+|OH-": { name: "氫氧化鈣（熟石灰）", desc: "飽和水溶液即為「澄清石灰水」，通入二氧化碳會變混濁。" },
-      "Ca2+|SO4_2-": { name: "硫酸鈣（石膏）", desc: "廣泛應用於建築建材、骨折固定與豆腐凝固劑。" },
-      "Ca2+|ClO-": { name: "次氯酸鈣（漂白粉）", desc: "固體泳池消毒錠與漂白粉的有效殺菌成分。" },
-      "Ca2+|C2_2-": { name: "碳化鈣（電石）", desc: "遇水劇烈反應產生乙炔氣體（電石氣），曾用於礦燈與水果催熟。" },
-      "Ca2+|PO4_3-": { name: "磷酸鈣", desc: "脊椎動物骨骼與牙齒琺瑯質的主要無機礦物成分。" },
-      "Mg2+|OH-": { name: "氫氧化鎂", desc: "難溶性弱鹼，其懸浮液即為胃藥「鎂乳」。" },
-      "Mg2+|SO4_2-": { name: "硫酸鎂（瀉鹽）", desc: "常用於泡澡舒緩肌肉與實驗室有機溶劑乾燥劑。" },
-      "Ba2+|SO4_2-": { name: "硫酸鋇（鋇餐）", desc: "極難溶於水與酸的白色沉澱，因可阻擋 X 光而用於腸胃顯影。" },
-      "Ag+|Cl-": { name: "氯化銀", desc: "不溶於稀硝酸的白色凝乳狀沉澱，見光緩慢分解變黑。" },
-      "Ag+|Br-": { name: "溴化銀", desc: "淡黃色感光沉澱，曾是傳統底片與相紙的核心感光材料。" },
-      "Ag+|I-": { name: "碘化銀", desc: "亮黃色極難溶沉澱，晶格與冰晶相近，常用於人工增雨。" },
-      "Ag+|NO3-": { name: "硝酸銀", desc: "常用銀鹽試劑，用來檢驗鹵素離子，須裝於棕色瓶避光保存。" },
-      "Fe2+|Cl-": { name: "氯化亞鐵", desc: "水溶液呈淡綠色，暴露於空氣中易被氧化成黃褐色的 FeCl₃。" },
-      "Fe3+|Cl-": { name: "氯化鐵", desc: "水溶液呈黃褐色，常用於蝕刻印刷電路板（PCB）銅箔。" },
-      "Fe2+|SO4_2-": { name: "硫酸亞鐵（綠礬）", desc: "淡藍綠色結晶，為常見補鐵劑原料與還原劑。" },
-      "Fe3+|SO4_2-": { name: "硫酸鐵", desc: "常用於自來水與廢水處理的混凝劑，幫助懸浮物沉降。" },
-      "Fe2+|OH-": { name: "氫氧化亞鐵", desc: "剛生成時為白色絮狀沉澱，隔絕空氣下可觀察到。", reality: { status: "unstable", badge: "⚠️ 極易氧化變色", reason: "暴露於空氣中會立刻被氧氣氧化，迅速由白色→灰綠色→紅褐色氫氧化鐵 Fe(OH)₃！" } },
-      "Fe3+|OH-": { name: "氫氧化鐵", desc: "紅褐色膠狀沉澱，也是鐵鏽水合氧化物的主要色澤來源。" },
-      "Fe2+|S2_2-": { name: "二硫化亞鐵（黃鐵礦）", desc: "閃耀金色金屬光澤的立方體礦物，俗稱「愚人金」。" },
-      "Fe3+|FeCN6_4-": { name: "亞鐵氰化鐵（普魯士藍）", desc: "名畫《神奈川沖浪裏》使用的經典深藍色顏料。" },
-      "Cu+|O2--": { name: "氧化亞銅", desc: "磚紅色沉澱！本氏液檢驗葡萄糖呈陽性時生成的關鍵產物。" },
-      "Cu+|Cl-": { name: "氯化亞銅", desc: "白色微溶固體，潮濕空氣中會氧化變綠，常用作催化劑。" },
-      "Cu+|I-": { name: "碘化亞銅", desc: "白色難溶固體，是 Cu²⁺ 與 I⁻ 發生氧化還原反應後的實際穩定產物。" },
-      "Cu2+|SO4_2-": { name: "硫酸銅", desc: "無水時為白色粉末，吸水後變成鮮豔藍色的五水合硫酸銅（膽礬）。" },
-      "Cu2+|OH-": { name: "氫氧化銅", desc: "天藍色絮狀沉澱，加熱容易脫水分解成黑色的氧化銅 CuO。" },
-      "Cu2+|O2--": { name: "氧化銅", desc: "黑色固體，銅在空氣中灼燒後的產物。" },
-      "Hg2_2+|Cl-": { name: "氯化亞汞（甘汞）", desc: "白色難溶沉澱，由雙聚亞汞離子 Hg₂²⁺ 構成，化學式不可約分！" },
-      "Hg2+|Cl-": { name: "氯化汞（昇汞）", desc: "水溶性極高的劇毒白色結晶，與難溶的甘汞性質截然不同。" },
-      "Sn2+|Cl-": { name: "氯化亞錫", desc: "實驗室常見強還原劑，易水解須加鹽酸保存。" },
-      "Pb2+|I-": { name: "碘化鉛", desc: "冷水中微溶的亮黃色結晶，熱水冷卻再結晶時會出現閃耀的「黃金雨」現象！" },
-      "NH4+|Cl-": { name: "氯化銨（硇砂）", desc: "乾電池電解質與氮肥成分，氨氣與氯化氫相遇會生成濃白煙。" },
-      "NH4+|NO3-": { name: "硝酸銨", desc: "溶於水強烈吸熱（瞬冷冰敷袋原理），為高氮農業肥料。" },
-      "NH4+|NO2-": { name: "亞硝酸銨", desc: "實驗室可用來溫和加熱製備純氮氣的鹽類。", reality: { status: "unstable", badge: "⚠️ 受熱極不穩定", reason: "微熱或撞擊即會劇烈分解為氮氣與水（NH₄NO₂ → N₂↑ + 2H₂O）。" } },
-      "Al3+|OH-": { name: "氫氧化鋁", desc: "白色膠狀「兩性」氫氧化物，既溶於強酸也溶於強鹼。" },
-      "Zn2+|O2--": { name: "氧化鋅", desc: "白色粉末，廣泛用於物理防曬乳與藥膏。" },
-      "Cu2+|S2--": { name: "硫化銅", desc: "極難溶的黑色沉澱，甚至不溶於一般稀鹽酸或稀硫酸。" }
+      normalize(raw) {
+        const charMap = {
+          "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9",
+          "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9",
+          "⁺":"+","⁻":"-","−":"-","－":"-","＋":"+","（":"(","）":")","【":"[","】":"]",
+          "Ⅰ":"i","Ⅱ":"ii","Ⅲ":"iii","Ⅳ":"iv","ⅰ":"i","ⅱ":"ii","ⅲ":"iii","ⅳ":"iv"
+        };
+        return raw
+          .replace(/[₀-₉⁰-⁹⁺⁻−－＋（）【】Ⅰ-Ⅳⅰ-ⅳ]/g, ch => charMap[ch] || ch)
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, "");
+      },
+
+      buildForIon(ion) {
+        const sym = ion.sym.toLowerCase();
+        const symPlain = sym.replace(/[\[\]()]/g, "");
+        const absCh = Math.abs(ion.charge);
+        const sign = ion.charge > 0 ? "+" : "-";
+        const roman = this.ROMAN_MAP[absCh] || "";
+        const zhNum = this.ZH_NUM[absCh] || "";
+        const repeatedSign = sign.repeat(absCh);
+
+        const forms = new Set([
+          sym,
+          symPlain,
+          `${sym}${absCh}${sign}`,
+          `${sym}${sign}${absCh}`,
+          `${sym}(${absCh}${sign})`,
+          `${sym}(${sign}${absCh})`,
+          `${sym}^${absCh}${sign}`,
+          `${sym}${repeatedSign}`,
+          `${symPlain}${absCh}${sign}`,
+          `${symPlain}${sign}${absCh}`,
+          `${symPlain}(${absCh}${sign})`,
+          `${symPlain}${repeatedSign}`,
+          this.normalize(ion.name),
+          ion.stem ? this.normalize(ion.stem) : "",
+          ion.prefix ? this.normalize(ion.prefix) : "",
+          ion.iupac ? this.normalize(ion.iupac) : "",
+          ion.pair ? this.normalize(ion.pair) : ""
+        ]);
+
+        if (absCh === 1) {
+          forms.add(`${sym}${sign}`);
+          forms.add(`${sym}(${sign})`);
+          forms.add(`${symPlain}${sign}`);
+        }
+        if (roman && ion.charge > 0) {
+          forms.add(`${sym}(${roman})`);
+          forms.add(`${sym}${roman}`);
+          if (ion.stem) {
+            forms.add(`${this.normalize(ion.stem)}(${roman})`);
+            forms.add(`${this.normalize(ion.stem)}(${absCh})`);
+            forms.add(`${zhNum}價${this.normalize(ion.stem)}`);
+          }
+        }
+        if (ion.aliases) {
+          for (const a of ion.aliases) forms.add(this.normalize(a));
+        }
+
+        const list = [...forms].filter(Boolean);
+        return {
+          exactSet: new Set(list),
+          haystack: list.join(" "),
+          haystackClean: list.map(s => s.replace(/[()^\[\]]/g, "")).join(" ")
+        };
+      },
+
+      init(cations, anions) {
+        this.indexMap = new Map();
+        for (const ion of cations) this.indexMap.set(`cation:${ion.id}`, this.buildForIon(ion));
+        for (const ion of anions) this.indexMap.set(`anion:${ion.id}`, this.buildForIon(ion));
+      },
+
+      match(type, ion, query) {
+        const q = this.normalize(query);
+        if (!q) return true;
+        const entry = this.indexMap.get(`${type}:${ion.id}`);
+        if (!entry) return false;
+        const qClean = q.replace(/[()^\[\]]/g, "");
+        return entry.haystack.includes(q) || entry.haystackClean.includes(qClean);
+      }
     };
 
     /* ============================================================
-       3. 溶解度三級判別引擎（Soluble / Slightly soluble / Insoluble）
+       模組 5：已驗證個別化合物資料庫（以標準化化學式為唯一鍵）
+       existence:
+         'confirmed'   : 已確認存在（可靠實驗或晶體結構資料）
+         'conditional' : 條件下存在（特定溫壓、溶劑、無水或無氧條件）
+         'unstable_aq' : 水溶液中不穩定（水解、氧化還原、脫水或歧化）
+       solLevel（個別化合物 25°C 實測資料）:
+         'high'   : > 0.1 M (#82CE30)
+         'mid'    : 10⁻⁴ M ~ 10⁻¹ M (#FECE30)
+         'low'    : < 10⁻⁴ M (#FE6130)
+         'reacts' : 遇水劇烈反應（不適用單純溶解度）
+         'na'     : 水溶液中不穩定或無單純溶解度
        ============================================================ */
     const SOL_META = {
-      high: {
-        level: "high",
-        label: "可溶（Soluble）",
-        shortLabel: "可溶",
-        rangeHTML: "&gt; 0.1 M (10<sup>−1</sup> M)",
-        color: "#82CE30"
-      },
-      mid: {
-        level: "mid",
-        label: "微溶（Slightly soluble）",
-        shortLabel: "微溶",
-        rangeHTML: "10<sup>−4</sup> M ~ 10<sup>−1</sup> M",
-        color: "#FECE30"
-      },
-      low: {
-        level: "low",
-        label: "難溶 / 不溶（Insoluble）",
-        shortLabel: "難溶 / 不溶",
-        rangeHTML: "&lt; 10<sup>−4</sup> M",
-        color: "#FE6130"
-      }
+      high: { level: "high", label: "可溶（Soluble）", short: "可溶", rangeHTML: "&gt; 0.1 M (10<sup>−1</sup> M)", color: "#82CE30" },
+      mid: { level: "mid", label: "微溶（Slightly soluble）", short: "微溶", rangeHTML: "10<sup>−4</sup> M ~ 10<sup>−1</sup> M", color: "#FECE30" },
+      low: { level: "low", label: "難溶 / 不溶（Insoluble）", short: "難溶 / 不溶", rangeHTML: "&lt; 10<sup>−4</sup> M", color: "#FE6130" },
+      reacts: { level: "reacts", label: "遇水反應（非單純溶解）", short: "遇水反應", rangeHTML: "化學反應", color: "#1A5385" },
+      na: { level: "na", label: "無水相實測溶解度", short: "不適用", rangeHTML: "—", color: "#64748b" }
     };
 
-    const GRP1 = new Set(["Li+", "Na+", "K+", "Rb+", "Cs+"]);
-    const GRP2 = new Set(["Be2+", "Mg2+", "Ca2+", "Sr2+", "Ba2+"]);
+    const EXISTENCE_META = {
+      confirmed: { key: "confirmed", badge: "✅ 已確認存在", label: "已確認存在（有可靠實驗／晶體結構資料）" },
+      conditional: { key: "conditional", badge: "🔬 條件下存在", label: "條件下存在（需特定溫壓、溶劑或製備條件）" },
+      unstable_aq: { key: "unstable_aq", badge: "⚡ 水溶液中不穩定", label: "水溶液中不穩定（會水解、氧化還原、脫水或歧化）" },
+      insufficient: { key: "insufficient", badge: "⚪ 資料不足", label: "資料不足（資料庫尚未收錄此個別化合物驗證資料）" }
+    };
 
-    function makeSol(level, note) {
-      return { ...SOL_META[level], note };
+    // 簡化建表輔助函式
+    const C = (catId, anId, name, existence, solLevel, solValue, desc, extra = {}) => ({
+      catId, anId, name, existence, solLevel, solValue, desc, ...extra
+    });
+
+    const VERIFIED_COMPOUND_DB = {
+      // ===== 1. 常見酸類與氫化物 =====
+      "H2O": C("H+", "OH-", "水", "confirmed", "high", "純極性溶劑（約 55.5 M）", "酸鹼中和產物與生命基礎溶劑，屬穩定共價分子。"),
+      "H2O2": C("H+", "O2_2-", "過氧化氫（雙氧水）", "confirmed", "high", "與水完全互溶", "具氧化與漂白作用，遇二氧化錳催化迅速分解為水與氧氣。"),
+      "H2": C("H+", "H-", "氫氣", "confirmed", "mid", "約 7.8 × 10⁻⁴ M（25°C, 1 atm）", "最輕的雙原子共價分子氣體，水中屬微溶。"),
+      "H2S": C("H+", "HS-", "硫化氫", "confirmed", "mid", "約 0.10 M（25°C, 1 atm，臨界微溶）", "臭雞蛋味有毒氣體；H⁺ 與 HS⁻ 或 S²⁻ 皆標準化合併為 H₂S。", { challengeTier: "basic", challengeHint: "臭雞蛋味氣體（注意 H⁺ + HS⁻ 會自動合併為 H₂S）" }),
+      "HCl": C("H+", "Cl-", "氯化氫（鹽酸）", "confirmed", "high", "約 12 M（濃鹽酸飽和水溶液）", "強酸，亦為人類胃酸的主要酸性成分。"),
+      "HBr": C("H+", "Br-", "溴化氫（氫溴酸）", "confirmed", "high", "約 8.9 M（市售濃溶液）", "極易溶於水的強酸。"),
+      "HI": C("H+", "I-", "碘化氫（氫碘酸）", "confirmed", "high", "約 7.6 M（共沸水溶液）", "極強的氫鹵酸與強還原性酸。"),
+      "HF": C("H+", "F-", "氟化氫（氫氟酸）", "confirmed", "high", "與水完全互溶", "弱酸但具高度腐蝕性，可蝕刻玻璃中的二氧化矽。"),
+      "H2SO4": C("H+", "SO4_2-", "硫酸", "confirmed", "high", "與水完全互溶（濃硫酸約 18 M）", "強酸，濃硫酸具強烈脫水性、吸水性與氧化力。"),
+      "HNO3": C("H+", "NO3-", "硝酸", "confirmed", "high", "與水完全互溶（濃硝酸約 15.8 M）", "強酸與強氧化劑，可溶解銅產生紅棕色 NO₂ 氣體。"),
+      "HClO4": C("H+", "ClO4-", "過氯酸", "confirmed", "high", "與水完全互溶", "極強的無機含氧酸，高濃度具強氧化性。"),
+      "H3PO4": C("H+", "PO4_3-", "磷酸", "confirmed", "high", "約 15 M（極易溶）", "中強三元酸，廣泛用於肥料與可樂酸味劑。"),
+      "H3PO3": C("H+", "HPO3_2-", "亞磷酸", "confirmed", "high", "約 37 M（極易溶）", "二元中強酸，具明顯還原性。"),
+      "H3PO2": C("H+", "H2PO2-", "次磷酸", "confirmed", "high", "極易溶（> 10 M）", "一元弱酸，具強還原性，結構中有兩個 P–H 鍵。"),
+      "NH3": C("H+", "N3--", "氨氣", "confirmed", "high", "約 18 M（25°C 濃氨水）", "刺鼻鹼性氣體，共價分子慣用寫法為 NH₃。"),
+      "PH3": C("H+", "P3-", "磷化氫（膦）", "confirmed", "mid", "約 9.2 × 10⁻³ M（25°C, 1 atm）", "劇毒且易自燃氣體，常溫水中屬微溶。"),
+      "AsH3": C("H+", "As3-", "砷化氫（胂）", "confirmed", "mid", "約 8.9 × 10⁻³ M（25°C, 1 atm）", "半導體製程用劇毒氣體，水中屬微溶。"),
+      "CH4": C("H+", "C4-", "甲烷", "confirmed", "mid", "約 1.4 × 10⁻³ M（25°C, 1 atm）", "天然氣主要成分，非極性分子水中微溶。"),
+      "C2H2": C("H+", "C2_2-", "乙炔", "confirmed", "mid", "約 0.042 M（25°C, 1 atm）", "氧乙炔焊接燃氣，常溫水中屬微溶。"),
+      "CH3COOH": C("H+", "CH3COO-", "醋酸（乙酸）", "confirmed", "high", "與水完全互溶", "食醋的主要有機弱酸成分。"),
+      "HCOOH": C("H+", "HCOO-", "甲酸（蟻酸）", "confirmed", "high", "與水完全互溶", "結構最簡單的羧酸，見於螞蟻與蜂毒。"),
+      "C6H5COOH": C("H+", "C6H5COO-", "苯甲酸", "confirmed", "mid", "約 0.028 M（25°C）", "常見防腐劑母體酸，冷水微溶、熱水易溶。"),
+      "H2SiO3": C("H+", "SiO3_2-", "偏矽酸（矽酸凝膠）", "confirmed", "low", "< 10⁻⁴ M（凝膠沉澱）", "極難溶於水的白色凝膠狀弱酸。"),
+      "H2CO3": C("H+", "CO3_2-", "碳酸", "conditional", "mid", "約 0.034 M（1 atm CO₂ 水溶液）", "二氧化碳溶於水形成的弱酸，常溫易分解為 H₂O + CO₂↑。", { conditionNote: "需在加壓 CO₂ 水溶液或極低溫特殊條件下存在，常溫無法分離純固體。" }),
+      "H2SO3": C("H+", "SO3_2-", "亞硫酸", "conditional", "high", "約 1.4 M（1 atm SO₂ 水溶液）", "二氧化硫溶於水形成的弱酸，具還原性與漂白力。", { conditionNote: "僅存在於 SO₂ 水溶液中，常溫無法分離純物質，易分解放出 SO₂↑。" }),
+      "HNO2": C("H+", "NO2-", "亞硝酸", "conditional", "high", "稀溶液中完全溶解", "弱酸，兼有氧化與還原性。", { conditionNote: "僅在低溫稀水溶液中短暫存在，常溫迅速歧化：3HNO₂ → HNO₃ + 2NO↑ + H₂O。" }),
+      "HClO": C("H+", "ClO-", "次氯酸", "conditional", "high", "稀溶液中完全溶解", "漂白水與消毒液的有效殺菌弱酸。", { conditionNote: "僅存於避光低溫稀水溶液，受光會分解為 HCl 與 O₂↑。" }),
+      "HN3": C("H+", "N3-", "疊氮酸", "conditional", "high", "與水互溶", "具強烈毒性與爆炸性的揮發性弱酸。", { conditionNote: "純品極不穩定易爆炸，須於低溫稀溶液條件下操作。" }),
+
+      // ===== 2. 鹼金屬（Li, Na, K）與銨鹽 =====
+      "NaCl": C("Na+", "Cl-", "氯化鈉", "confirmed", "high", "約 6.15 M（25°C）", "食鹽的主要成分，典型立方體離子晶體。", { challengeTier: "basic", challengeHint: "廚房裡最常見的可溶性食鹽" }),
+      "KCl": C("K+", "Cl-", "氯化鉀", "confirmed", "high", "約 4.76 M（25°C）", "低鈉鹽與鉀肥常用成分，極易溶於水。"),
+      "NaOH": C("Na+", "OH-", "氫氧化鈉（燒鹼）", "confirmed", "high", "約 27.8 M（25°C）", "工業強鹼，溶於水強烈放熱，用於製皂與酸鹼中和。"),
+      "KOH": C("K+", "OH-", "氫氧化鉀", "confirmed", "high", "約 21.6 M（25°C）", "強鹼，常用於液體皂與鹼性電池電解質。"),
+      "NaHCO3": C("Na+", "HCO3-", "碳酸氫鈉（小蘇打）", "confirmed", "high", "約 1.14 M（25°C）", "烘焙膨鬆劑與溫和制酸劑，受熱放出 CO₂。", { challengeTier: "basic", challengeHint: "烘焙用小蘇打粉（可溶，含碳酸氫根）" }),
+      "Na2CO3": C("Na+", "CO3_2-", "碳酸鈉（純鹼／蘇打）", "confirmed", "high", "約 2.90 M（25°C）", "玻璃與洗滌工業基礎原料，水溶液呈鹼性。"),
+      "NaClO": C("Na+", "ClO-", "次氯酸鈉", "confirmed", "high", "約 2.9 M（25°C 水溶液）", "家用漂白水主要成分，切勿與鹽酸混合以免產生劇毒氯氣。", { challengeTier: "sub", challengeHint: "家用含氯漂白水有效成分（含次氯酸根）" }),
+      "NaNO2": C("Na+", "NO2-", "亞硝酸鈉", "confirmed", "high", "約 12.3 M（25°C）", "外觀似食鹽的食品保色與防肉毒桿菌劑，過量有毒。", { challengeTier: "sub", challengeHint: "香腸培根中的保色劑（含亞硝酸根）" }),
+      "NaNO3": C("Na+", "NO3-", "硝酸鈉（智利硝石）", "confirmed", "high", "約 10.7 M（25°C）", "極易溶於水的硝酸鹽，常用於肥料與玻璃工業。"),
+      "Na2SO3": C("Na+", "SO3_2-", "亞硫酸鈉", "confirmed", "high", "約 2.44 M（25°C）", "常見還原劑與除氯劑，用於造紙與抗氧化。", { challengeTier: "sub", challengeHint: "常見還原劑「亞硫酸鈉」" }),
+      "Na2SO4": C("Na+", "SO4_2-", "硫酸鈉（芒硝）", "confirmed", "high", "約 1.98 M（25°C）", "有機實驗常用乾燥劑與洗滌劑填料。"),
+      "Na2S2O3": C("Na+", "S2O3_2-", "硫代硫酸鈉（海波）", "confirmed", "high", "約 4.8 M（25°C）", "底片定影劑與水族除氯劑，遇酸析出黃色硫沉澱。"),
+      "CH3COONa": C("Na+", "CH3COO-", "醋酸鈉", "confirmed", "high", "約 6.1 M（25°C）", "過飽和結晶暖暖包與緩衝溶液的經典鹽類。"),
+      "Na2S": C("Na+", "S2--", "硫化鈉", "confirmed", "high", "約 2.4 M（25°C）", "易溶於水且強烈水解呈強鹼性，帶硫化氫氣味。"),
+      "Na2B4O7": C("Na+", "B4O7_2-", "四硼酸鈉（硼砂）", "confirmed", "high", "約 0.16 M（25°C，熱水更高）", "常用於緩衝溶液、助熔劑與史萊姆交聯實驗。"),
+      "Na2O2": C("Na+", "O2_2-", "過氧化鈉", "confirmed", "reacts", "遇水劇烈反應（不適用單純溶解度）", "淡黃色固體，由 Na⁺ 與雙聚過氧根 O₂²⁻ 構成（不可約分），能吸 CO₂ 放 O₂。", { challengeTier: "adv", challengeHint: "潛艇供氧劑「過氧化鈉」（搜尋 O2(2-) 或 過氧根）", solNote: "遇水劇烈放熱並產生氧氣：2Na₂O₂ + 2H₂O → 4NaOH + O₂↑，因此不以普通溶解度數值衡量。" }),
+      "NaH": C("Na+", "H-", "氫化鈉", "confirmed", "reacts", "遇水劇烈放氫（不適用單純溶解度）", "強鹼與強還原劑，須保存於礦物油或無水環境。", { solNote: "遇水立刻反應放出氫氣：NaH + H₂O → NaOH + H₂↑。" }),
+      "KO2": C("K+", "O2-", "超氧化鉀", "confirmed", "reacts", "遇水劇烈放氧（不適用單純溶解度）", "黃色固體，高效 CO₂ 吸收與供氧劑，用於太空與礦坑自救器。", { solNote: "遇水立刻反應生成氫氧化鉀、過氧化氫與氧氣。" }),
+      "KMnO4": C("K+", "MnO4-", "過錳酸鉀", "confirmed", "high", "約 0.48 M（25°C）", "深紫色晶體強氧化劑，水溶液呈鮮豔紫紅色。", { challengeTier: "adv", challengeHint: "紫紅色強氧化劑「過錳酸鉀」" }),
+      "K2Cr2O7": C("K+", "Cr2O7_2-", "重鉻酸鉀", "confirmed", "high", "約 0.51 M（25°C）", "橘紅色晶體強氧化劑，酸性下遇酒精會還原為綠色 Cr³⁺。", { challengeTier: "adv", challengeHint: "橘紅色強氧化劑「重鉻酸鉀」" }),
+      "K2CrO4": C("K+", "CrO4_2-", "鉻酸鉀", "confirmed", "high", "約 3.35 M（25°C）", "亮黃色晶體，於莫爾法銀量滴定中作指示劑。"),
+      "KClO3": C("K+", "ClO3-", "氯酸鉀", "confirmed", "high", "約 0.60 M（25°C）", "強氧化劑，加 MnO₂ 加熱為實驗室經典製氧法。"),
+      "KNO3": C("K+", "NO3-", "硝酸鉀（硝石）", "confirmed", "high", "約 3.79 M（25°C）", "黑火藥氧化劑成分與優質氮鉀複合肥料。"),
+      "KI": C("K+", "I-", "碘化鉀", "confirmed", "high", "約 8.9 M（25°C）", "可助溶碘單質形成三碘離子（碘液），亦用於輻射防護。"),
+      "K2SO4": C("K+", "SO4_2-", "硫酸鉀", "confirmed", "high", "約 0.69 M（25°C）", "無氯鉀肥與工業用鉀鹽。"),
+      "KSCN": C("K+", "SCN-", "硫氰酸鉀", "confirmed", "high", "約 24 M（25°C）", "檢驗 Fe³⁺ 的靈敏試劑，遇 Fe³⁺ 呈現鮮豔血紅色。"),
+      "K4[Fe(CN)6]": C("K+", "FeCN6_4-", "亞鐵氰化鉀（黃血鹽）", "confirmed", "high", "約 0.78 M（25°C）", "淡黃色結晶，遇 Fe³⁺ 生成深藍色普魯士藍沉澱。", { challengeTier: "sub", challengeHint: "俗稱「黃血鹽」，含亞鐵氰化根" }),
+      "K3[Fe(CN)6]": C("K+", "FeCN6_3-", "鐵氰化鉀（赤血鹽）", "confirmed", "high", "約 1.40 M（25°C）", "暗紅色結晶，可用來檢驗 Fe²⁺，亦是藍曬攝影感光劑。"),
+      "LiF": C("Li+", "F-", "氟化鋰", "confirmed", "mid", "約 0.052 M（25°C）", "因晶格能高，是少數屬於「微溶」的鹼金屬鹽！"),
+      "Li3PO4": C("Li+", "PO4_3-", "磷酸鋰", "confirmed", "mid", "約 3.4 × 10⁻³ M（25°C）", "少數微溶的鹼金屬磷酸鹽，常用於鋰電池材料前驅物。"),
+      "NH4Cl": C("NH4+", "Cl-", "氯化銨（硇砂）", "confirmed", "high", "約 7.2 M（25°C）", "乾電池電解質與氮肥，氨氣與 HCl 氣體相遇即生濃白煙。"),
+      "NH4NO3": C("NH4+", "NO3-", "硝酸銨", "confirmed", "high", "約 26.6 M（25°C）", "溶於水強烈吸熱（瞬冷冰敷袋原理），亦為高氮肥料。"),
+      "(NH4)2SO4": C("NH4+", "SO4_2-", "硫酸銨", "confirmed", "high", "約 5.8 M（25°C）", "常見氮肥，亦用於生化實驗蛋白質鹽析沉澱。", { challengeTier: "basic", challengeHint: "常見氮肥，需幫多原子陽離子加上括號" }),
+      "NH4NO2": C("NH4+", "NO2-", "亞硝酸銨", "conditional", "high", "冷水中極易溶（> 10 M）", "可用於實驗室溫和加熱製備純氮氣。", { conditionNote: "須於低溫乾燥條件保存，受熱或撞擊會劇烈分解：NH₄NO₂ → N₂↑ + 2H₂O。" }),
+      "NH4OH": C("NH4+", "OH-", "氨水（一水合氨）", "conditional", "high", "氨氣水中飽和約 18 M", "常見弱鹼試劑。", { conditionNote: "自然界不存在純固體氫氧化銨，僅以 NH₃·H₂O 形態存於水溶液中並易揮發。" }),
+
+      // ===== 3. 鹼土金屬（Mg, Ca, Sr, Ba） =====
+      "CaCO3": C("Ca2+", "CO3_2-", "碳酸鈣", "confirmed", "low", "約 5.8 × 10⁻⁵ M（25°C）", "大理石、石灰岩、珍珠與貝殼主成分，難溶於水但遇酸冒 CO₂。", { challengeTier: "basic", challengeHint: "大理石與貝殼主成分（難溶白色沉澱）" }),
+      "CaSO4": C("Ca2+", "SO4_2-", "硫酸鈣（石膏）", "confirmed", "mid", "約 0.015 M（25°C）", "經典微溶鹽，用於建材石膏、骨折固定與豆腐凝固劑。", { challengeTier: "basic", challengeHint: "經典微溶鹽「石膏」" }),
+      "Ca(OH)2": C("Ca2+", "OH-", "氫氧化鈣（熟石灰）", "confirmed", "mid", "約 0.022 M（25°C）", "微溶性強鹼，其澄清飽和水溶液稱為「澄清石灰水」。"),
+      "CaCl2": C("Ca2+", "Cl-", "氯化鈣", "confirmed", "high", "約 7.3 M（25°C）", "強吸濕性乾燥劑與冬季道路除冰劑。"),
+      "(CH3COO)2Ca": C("Ca2+", "CH3COO-", "醋酸鈣", "confirmed", "high", "約 2.2 M（25°C）", "可溶鈣鹽，有機酸根書寫於金屬之前。", { challengeTier: "adv", challengeHint: "「醋酸鈣」（有機酸根須寫在前面）" }),
+      "Ca(ClO)2": C("Ca2+", "ClO-", "次氯酸鈣（漂白粉）", "confirmed", "high", "約 1.47 M（25°C）", "固體泳池消毒錠與漂白粉的有效成分。"),
+      "CaF2": C("Ca2+", "F-", "氟化鈣（螢石）", "confirmed", "mid", "約 2.1 × 10⁻⁴ M（25°C）", "天然螢石礦物主成分，在 25°C 屬微溶。"),
+      "Ca3(PO4)2": C("Ca2+", "PO4_3-", "磷酸鈣", "confirmed", "low", "約 6.5 × 10⁻⁶ M（25°C）", "脊椎動物骨骼與牙齒琺瑯質的主要無機礦物。", { challengeTier: "adv", challengeHint: "骨骼與牙齒的主要難溶礦物（+2 與 -3）" }),
+      "CaC2O4": C("Ca2+", "C2O4_2-", "草酸鈣", "confirmed", "low", "約 4.8 × 10⁻⁵ M（25°C）", "極難溶白色結晶，也是人類腎結石最常見的成分。"),
+      "CaC2": C("Ca2+", "C2_2-", "碳化鈣（電石）", "confirmed", "reacts", "遇水劇烈放乙炔（不適用單純溶解度）", "遇水會立刻產生可燃的乙炔氣體（電石氣）。", { solNote: "反應式：CaC₂ + 2H₂O → Ca(OH)₂ + C₂H₂↑。" }),
+      "CaO": C("Ca2+", "O2--", "氧化鈣（生石灰）", "confirmed", "reacts", "遇水放熱生成 Ca(OH)₂", "食品乾燥包常用成分，遇水劇烈放熱生成熟石灰。", { solNote: "反應式：CaO + H₂O → Ca(OH)₂（放大量熱）。" }),
+      "CaH2": C("Ca2+", "H-", "氫化鈣", "confirmed", "reacts", "遇水劇烈放氫", "實驗室有機溶劑強效乾燥劑與便攜製氫源。", { solNote: "反應式：CaH₂ + 2H₂O → Ca(OH)₂ + 2H₂↑。" }),
+      "Mg(OH)2": C("Mg2+", "OH-", "氫氧化鎂", "confirmed", "mid", "約 1.1 × 10⁻⁴ M（25°C，近難溶臨界）", "弱鹼懸浮液即為胃藥「鎂乳」，按 25°C 實測值位處微溶下緣。"),
+      "MgSO4": C("Mg2+", "SO4_2-", "硫酸鎂（瀉鹽）", "confirmed", "high", "約 2.96 M（25°C）", "愛普生鹽，常用於泡澡舒緩肌肉與實驗室乾燥劑。"),
+      "MgCl2": C("Mg2+", "Cl-", "氯化鎂", "confirmed", "high", "約 5.7 M（25°C）", "海水苦鹵主成分，也是傳統製作豆腐的「鹽滷」。"),
+      "MgCO3": C("Mg2+", "CO3_2-", "碳酸鎂", "confirmed", "mid", "約 1.2 × 10⁻³ M（25°C）", "體操與舉重選手使用的防滑止汗粉主要成分。"),
+      "MgF2": C("Mg2+", "F-", "氟化鎂", "confirmed", "mid", "約 1.2 × 10⁻³ M（25°C）", "光學鏡頭抗反射鍍膜常用材料，水中屬微溶。"),
+      "SrSO4": C("Sr2+", "SO4_2-", "硫酸鍶", "confirmed", "mid", "約 6.6 × 10⁻⁴ M（25°C）", "天青石礦物主成分，25°C 溶解度屬微溶。"),
+      "Sr(OH)2": C("Sr2+", "OH-", "氫氧化鍶", "confirmed", "mid", "約 0.085 M（25°C）", "微溶性強鹼，溶解度介於 Ca(OH)₂ 與 Ba(OH)₂ 之間。"),
+      "SrCrO4": C("Sr2+", "CrO4_2-", "鉻酸鍶", "confirmed", "mid", "約 5.9 × 10⁻³ M（25°C）", "黃色防鏽顏料，常溫水中屬微溶。"),
+      "BaSO4": C("Ba2+", "SO4_2-", "硫酸鋇（鋇餐）", "confirmed", "low", "約 1.0 × 10⁻⁵ M（25°C）", "極難溶於水與強酸的白色沉澱，用於腸胃 X 光顯影劑。", { challengeTier: "basic", challengeHint: "醫院腸胃 X 光顯影用的極難溶白色沉澱「鋇餐」" }),
+      "BaCO3": C("Ba2+", "CO3_2-", "碳酸鋇", "confirmed", "low", "約 5.1 × 10⁻⁵ M（25°C）", "難溶於水但可溶於胃酸（具劇毒，切勿與硫酸鋇混淆）。"),
+      "BaCrO4": C("Ba2+", "CrO4_2-", "鉻酸鋇", "confirmed", "low", "約 1.1 × 10⁻⁵ M（25°C）", "鮮黃色難溶沉澱，常用於定性檢驗鋇離子。"),
+      "Ba(OH)2": C("Ba2+", "OH-", "氫氧化鋇", "confirmed", "high", "約 0.27 M（25°C）", "少數屬於可溶（> 0.1 M）的鹼土金屬強鹼。"),
+      "BaCl2": C("Ba2+", "Cl-", "氯化鋇", "confirmed", "high", "約 1.78 M（25°C）", "實驗室檢驗硫酸根離子（SO₄²⁻）的標準試劑。"),
+      "BaF2": C("Ba2+", "F-", "氟化鋇", "confirmed", "mid", "約 6.3 × 10⁻³ M（25°C）", "用於紅外光學窗片，水中屬微溶。"),
+
+      // ===== 4. 過渡金屬、亞離子與重金屬 =====
+      "AgCl": C("Ag+", "Cl-", "氯化銀", "confirmed", "low", "約 1.3 × 10⁻⁵ M（25°C）", "不溶於稀硝酸的白色凝乳狀沉澱，見光會緩慢分解變黑。", { challengeTier: "basic", challengeHint: "檢驗氯離子時的難溶白色沉澱" }),
+      "AgBr": C("Ag+", "Br-", "溴化銀", "confirmed", "low", "約 7.3 × 10⁻⁷ M（25°C）", "淡黃色極難溶沉澱，傳統底片核心感光材料。"),
+      "AgI": C("Ag+", "I-", "碘化銀", "confirmed", "low", "約 9.2 × 10⁻⁹ M（25°C）", "亮黃色極難溶沉澱，常用於人工增雨催雨劑。"),
+      "AgF": C("Ag+", "F-", "氟化銀", "confirmed", "high", "約 14.2 M（25°C）", "鹵化銀中的例外，極易溶於水！"),
+      "AgNO3": C("Ag+", "NO3-", "硝酸銀", "confirmed", "high", "約 15.1 M（25°C）", "最常用的銀鹽試劑，須裝於棕色瓶避光保存。"),
+      "AgNO2": C("Ag+", "NO2-", "亞硝酸銀", "confirmed", "mid", "約 0.025 M（25°C）", "淡黃色微溶固體。"),
+      "Ag2SO4": C("Ag+", "SO4_2-", "硫酸銀", "confirmed", "mid", "約 0.026 M（25°C）", "經典微溶銀鹽。"),
+      "CH3COOAg": C("Ag+", "CH3COO-", "醋酸銀", "confirmed", "mid", "約 0.066 M（25°C）", "冷水中屬微溶的有機銀鹽。"),
+      "Ag2S": C("Ag+", "S2--", "硫化銀", "confirmed", "low", "約 1.6 × 10⁻¹⁷ M（25°C）", "銀飾接觸含硫空氣或溫泉後發黑的表面物質。"),
+      "Ag2CrO4": C("Ag+", "CrO4_2-", "鉻酸銀", "confirmed", "low", "約 6.5 × 10⁻⁵ M（25°C）", "磚紅色難溶沉澱，莫爾法滴定終點指示物。"),
+      "Ag2O": C("Ag+", "O2--", "氧化銀", "confirmed", "mid", "約 1.1 × 10⁻⁴ M（25°C，臨界微溶）", "棕黑色粉末，廣泛用於鈕扣式氧化銀電池。"),
+
+      "FeCl2": C("Fe2+", "Cl-", "氯化亞鐵", "confirmed", "high", "約 5.1 M（25°C）", "水溶液呈淡綠色，暴露空氣中易逐漸被氧化成 Fe³⁺。", { challengeTier: "sub", challengeHint: "水溶液呈淡綠色的亞鐵氯化物" }),
+      "FeCl3": C("Fe3+", "Cl-", "氯化鐵", "confirmed", "high", "約 5.7 M（25°C）", "水溶液呈黃褐色，常用於蝕刻電路板銅箔與檢驗酚類。"),
+      "FeSO4": C("Fe2+", "SO4_2-", "硫酸亞鐵（綠礬）", "confirmed", "high", "約 1.94 M（25°C）", "淡藍綠色結晶，常見補鐵劑原料與還原劑。", { challengeTier: "sub", challengeHint: "俗稱「綠礬」，含亞鐵離子" }),
+      "Fe2(SO4)3": C("Fe3+", "SO4_2-", "硫酸鐵", "confirmed", "high", "約 1.1 M（25°C）", "常用於自來水與廢水處理的混凝劑。"),
+      "Fe(OH)2": C("Fe2+", "OH-", "氫氧化亞鐵", "conditional", "low", "約 2.3 × 10⁻⁶ M（25°C 無氧水）", "純品為白色絮狀難溶沉澱。", { conditionNote: "須在嚴格無氧環境下製備與保存；接觸空氣會立刻由白→灰綠→紅褐色 Fe(OH)₃。" }),
+      "Fe(OH)3": C("Fe3+", "OH-", "氫氧化鐵", "confirmed", "low", "約 2.0 × 10⁻¹⁰ M（25°C）", "紅褐色膠狀極難溶沉澱，鐵鏽的主要色澤來源。"),
+      "FeS": C("Fe2+", "S2--", "硫化亞鐵", "confirmed", "low", "約 2.5 × 10⁻⁹ M（25°C）", "黑褐色難溶固體，加稀鹽酸可製備硫化氫氣體。"),
+      "FeS2": C("Fe2+", "S2_2-", "二硫化亞鐵（黃鐵礦）", "confirmed", "low", "< 10⁻⁷ M（極難溶）", "閃耀金色金屬光澤的立方體礦物，俗稱「愚人金」。", { challengeTier: "adv", challengeHint: "閃耀金光的「愚人金」黃鐵礦（亞鐵 + 二硫）" }),
+      "Fe2O3": C("Fe3+", "O2--", "氧化鐵（赤鐵礦）", "confirmed", "low", "< 10⁻⁷ M（不溶於水）", "紅棕色鐵鏽與赤鐵礦主成分。"),
+      "Fe4[Fe(CN)6]3": C("Fe3+", "FeCN6_4-", "亞鐵氰化鐵（普魯士藍）", "confirmed", "low", "< 10⁻¹⁰ M（極難溶）", "名畫《神奈川沖浪裏》使用的經典深藍色顏料，由 Fe³⁺ 與 [Fe(CN)₆]⁴⁻ 鍵結而成。", { challengeTier: "adv", challengeHint: "深藍顏料「普魯士藍」（鐵離子 + 亞鐵氰化根）" }),
+      "Fe(SCN)3": C("Fe3+", "SCN-", "硫氰酸鐵", "confirmed", "high", "水溶液中可溶（錯合平衡）", "血紅色水溶液，是檢驗三價鐵離子 Fe³⁺ 的經典反應。"),
+
+      "Cu2O": C("Cu+", "O2--", "氧化亞銅", "confirmed", "low", "< 10⁻⁶ M（不溶於水）", "磚紅色沉澱！本氏液檢驗還原糖呈陽性時生成的關鍵產物。", { challengeTier: "sub", challengeHint: "檢驗葡萄糖產生的磚紅色「氧化亞銅」" }),
+      "CuCl": C("Cu+", "Cl-", "氯化亞銅", "confirmed", "mid", "約 4.7 × 10⁻⁴ M（25°C）", "白色微溶固體，潮濕空氣中易氧化變綠，常用作催化劑。"),
+      "CuI": C("Cu+", "I-", "碘化亞銅", "confirmed", "low", "約 1.0 × 10⁻⁶ M（25°C）", "白色極難溶固體，也是 Cu²⁺ 遇 I⁻ 氧化還原後的實際穩定產物。"),
+      "CuSO4": C("Cu2+", "SO4_2-", "硫酸銅", "confirmed", "high", "約 1.38 M（25°C）", "無水為白色粉末，吸水後轉為藍色五水合硫酸銅（膽礬）。"),
+      "CuCl2": C("Cu2+", "Cl-", "氯化銅", "confirmed", "high", "約 5.6 M（25°C）", "濃溶液呈綠色，稀釋後呈天藍色，焰色反應為藍綠色。"),
+      "Cu(NO3)2": C("Cu2+", "NO3-", "硝酸銅", "confirmed", "high", "約 7.7 M（25°C）", "藍色易溶晶體，銅溶於硝酸的產物。"),
+      "Cu(OH)2": C("Cu2+", "OH-", "氫氧化銅", "confirmed", "low", "約 1.7 × 10⁻⁷ M（25°C）", "天藍色難溶絮狀沉澱，加熱脫水成黑色氧化銅。"),
+      "CuO": C("Cu2+", "O2--", "氧化銅", "confirmed", "low", "< 10⁻⁶ M（不溶於水）", "黑色固體，可溶於酸生成藍色銅鹽溶液。"),
+      "CuS": C("Cu2+", "S2--", "硫化銅", "confirmed", "low", "約 10⁻¹⁸ M（25°C）", "極難溶的黑色沉澱，連一般稀鹽酸也難以溶解。"),
+
+      "Hg2Cl2": C("Hg2_2+", "Cl-", "氯化亞汞（甘汞）", "confirmed", "low", "約 6.8 × 10⁻⁷ M（25°C）", "白色難溶沉澱，由雙聚亞汞離子 Hg₂²⁺ 構成（不可約分），用於甘汞參考電極。", { challengeTier: "sub", challengeHint: "俗稱「甘汞」，由雙聚亞汞離子構成！" }),
+      "Hg2SO4": C("Hg2_2+", "SO4_2-", "硫酸亞汞", "confirmed", "mid", "約 1.1 × 10⁻³ M（25°C）", "白色微溶固體，用於標準電池參考電極。"),
+      "HgCl2": C("Hg2+", "Cl-", "氯化汞（昇汞）", "confirmed", "high", "約 0.27 M（25°C）", "水溶性高、極劇毒的白色結晶，與難溶的甘汞性質截然不同。"),
+      "HgBr2": C("Hg2+", "Br-", "溴化汞", "confirmed", "mid", "約 0.017 M（25°C）", "常溫水中屬微溶的白色劇毒固體。"),
+      "HgI2": C("Hg2+", "I-", "碘化汞", "confirmed", "low", "約 8.8 × 10⁻⁵ M（25°C）", "鮮豔朱紅色難溶沉澱，具熱致變色性質。"),
+      "HgS": C("Hg2+", "S2--", "硫化汞（辰砂／硃砂）", "confirmed", "low", "約 10⁻²⁶ M（25°C）", "已知最難溶的鹽類之一，紅色晶型即傳統「硃砂」。"),
+      "HgO": C("Hg2+", "O2--", "氧化汞", "confirmed", "mid", "約 2.4 × 10⁻⁴ M（25°C）", "拉瓦節與普利斯特里加熱發現氧氣的歷史經典物質。"),
+
+      "SnCl2": C("Sn2+", "Cl-", "氯化亞錫", "confirmed", "high", "約 4.4 M（25°C，酸性抑水解）", "強還原劑，廣泛用於電鍍與化學分析。", { challengeTier: "sub", challengeHint: "強還原劑「氯化亞錫」" }),
+      "SnS": C("Sn2+", "S2--", "硫化亞錫", "confirmed", "low", "約 10⁻¹³ M（25°C）", "深棕色難溶沉澱。"),
+      "PbCl2": C("Pb2+", "Cl-", "氯化鉛", "confirmed", "mid", "約 0.039 M（25°C）", "冷水微溶、熱水溶解度大增的白色結晶。"),
+      "PbBr2": C("Pb2+", "Br-", "溴化鉛", "confirmed", "mid", "約 0.027 M（25°C）", "白色微溶結晶。"),
+      "PbI2": C("Pb2+", "I-", "碘化鉛", "confirmed", "mid", "約 1.6 × 10⁻³ M（25°C）", "冷水微溶亮黃色結晶，熱水再結晶會閃耀「黃金雨」光芒！", { challengeTier: "adv", challengeHint: "微溶亮黃色結晶，冷卻閃耀「黃金雨」的碘化鉛" }),
+      "PbSO4": C("Pb2+", "SO4_2-", "硫酸鉛", "confirmed", "mid", "約 1.6 × 10⁻⁴ M（25°C，近難溶臨界）", "鉛酸蓄電池放電時極板生成的白色固體，按嚴格 10⁻⁴ M 門檻屬微溶下緣。"),
+      "Pb(NO3)2": C("Pb2+", "NO3-", "硝酸鉛", "confirmed", "high", "約 1.80 M（25°C）", "最常見的可溶性鉛鹽試劑。"),
+      "PbS": C("Pb2+", "S2--", "硫化鉛（方鉛礦）", "confirmed", "low", "約 3.0 × 10⁻¹⁴ M（25°C）", "極難溶黑色晶體，天然主要鉛礦。"),
+      "PbCO3": C("Pb2+", "CO3_2-", "碳酸鉛", "confirmed", "low", "約 2.7 × 10⁻⁷ M（25°C）", "白色難溶固體（白鉛礦）。"),
+      "PbCrO4": C("Pb2+", "CrO4_2-", "鉻酸鉛（鉻黃）", "confirmed", "low", "約 1.7 × 10⁻⁷ M（25°C）", "極難溶的亮黃色沉澱（傳統鉻黃顏料）。"),
+
+      "Al(OH)3": C("Al3+", "OH-", "氫氧化鋁", "confirmed", "low", "約 2.9 × 10⁻⁹ M（25°C）", "白色膠狀「兩性」難溶氫氧化物，既可溶於強酸也溶於強鹼。"),
+      "Al2O3": C("Al3+", "O2--", "氧化鋁（剛玉）", "confirmed", "low", "< 10⁻⁷ M（不溶於水）", "硬度極高的白色晶體，含微量雜質即成紅寶石與藍寶石。", { challengeTier: "basic", challengeHint: "紅寶石與藍寶石的基底成分（+3 與 -2）" }),
+      "AlCl3": C("Al3+", "Cl-", "氯化鋁", "confirmed", "high", "約 3.4 M（25°C，伴隨水解）", "無水物具強烈共價性與吸水性，為有機合成重要催化劑。"),
+      "Al2(SO4)3": C("Al3+", "SO4_2-", "硫酸鋁", "confirmed", "high", "約 1.12 M（25°C）", "淨水混凝劑與造紙施膠劑，亦用於明礬製備。"),
+      "Al2S3": C("Al3+", "S2--", "硫化鋁", "conditional", "reacts", "遇水徹底水解（無水相溶解度）", "灰白色固體。", { conditionNote: "僅能在絕對無水高溫條件下製備與保存；一接觸水氣即徹底水解：Al₂S₃ + 6H₂O → 2Al(OH)₃↓ + 3H₂S↑。", solNote: "遇水完全水解生成氫氧化鋁沉澱與臭雞蛋味硫化氫氣體。" }),
+      "Al4C3": C("Al3+", "C4-", "碳化鋁", "confirmed", "reacts", "遇水反應放出甲烷", "淡黃色晶體，少數結構確定的離子型甲烷化物。", { solNote: "遇水反應：Al₄C₃ + 12H₂O → 4Al(OH)₃↓ + 3CH₄↑。" }),
+
+      "ZnO": C("Zn2+", "O2--", "氧化鋅", "confirmed", "low", "約 2.0 × 10⁻⁵ M（25°C）", "白色粉末，常用於物理防曬乳與皮膚舒緩藥膏。"),
+      "Zn(OH)2": C("Zn2+", "OH-", "氫氧化鋅", "confirmed", "low", "約 1.9 × 10⁻⁶ M（25°C）", "白色兩性難溶沉澱。"),
+      "ZnSO4": C("Zn2+", "SO4_2-", "硫酸鋅（皓礬）", "confirmed", "high", "約 3.58 M（25°C）", "易溶於水的無色結晶，用於鋅電鍍與微量元素補充。"),
+      "ZnCl2": C("Zn2+", "Cl-", "氯化鋅", "confirmed", "high", "約 31.7 M（25°C）", "極易溶且具強烈潮解性的鋅鹽。"),
+      "ZnS": C("Zn2+", "S2--", "硫化鋅", "confirmed", "low", "約 1.6 × 10⁻¹² M（25°C）", "白色極難溶固體，亦為重要螢光粉基底材料。"),
+      "CrCl2": C("Cr2+", "Cl-", "氯化亞鉻", "conditional", "high", "無氧水中極易溶（> 4 M）", "水溶液呈天藍色，為極強還原劑。", { conditionNote: "須在嚴格無氧條件下保存，暴露空氣瞬間氧化變為綠色 Cr³⁺。" }),
+      "Cr(OH)3": C("Cr3+", "OH-", "氫氧化鉻", "confirmed", "low", "約 1.2 × 10⁻⁸ M（25°C）", "灰綠色兩性難溶沉澱。"),
+      "MnSO4": C("Mn2+", "SO4_2-", "硫酸亞錳", "confirmed", "high", "約 4.2 M（25°C）", "淡粉紅色易溶晶體，常見錳鹽。"),
+      "Mn(OH)2": C("Mn2+", "OH-", "氫氧化亞錳", "conditional", "low", "約 3.6 × 10⁻⁵ M（25°C 無氧水）", "白色難溶沉澱。", { conditionNote: "接觸空氣中的氧氣會迅速氧化變成棕黑色水合二氧化錳。" }),
+      "MnO2": C("Mn4+", "O2--", "二氧化錳", "confirmed", "low", "< 10⁻⁷ M（不溶於水）", "黑色粉末，雙氧水分解與氯酸鉀製氧的經典催化劑。"),
+      "CoCl2": C("Co2+", "Cl-", "氯化亞鈷", "confirmed", "high", "約 4.1 M（25°C）", "著名的檢水試紙材料：無水呈藍色，吸水轉為粉紅色！"),
+      "NiSO4": C("Ni2+", "SO4_2-", "硫酸亞鎳", "confirmed", "high", "約 2.6 M（25°C）", "翠綠色易溶結晶，電鍍鎳工業主原料。"),
+      "TiCl3": C("Ti3+", "Cl-", "三氯化鈦（氯化亞鈦）", "conditional", "high", "無氧酸性水中可溶", "紫色晶體，強還原劑與聚合催化劑。", { conditionNote: "須於惰性氣體無水無氧環境保存，遇空氣極易氧化與發煙水解。" }),
+      "TiO2": C("Ti4+", "O2--", "二氧化鈦（鈦白粉）", "confirmed", "low", "< 10⁻⁷ M（不溶於水）", "極穩定白色顏料、物理防曬成分與光觸媒材料。"),
+
+      // ===== 5. 水溶液中不穩定（水解／氧化還原／脫水／歧化） =====
+      "FeI3": C("Fe3+", "I-", "碘化鐵（理論式）", "unstable_aq", "na", "不適用（水溶液中發生氧化還原）", "Fe³⁺ 氧化力強於 I₂，在水溶液中無法穩定共存。", { unstableReason: "發生氧化還原反應：2Fe³⁺ + 2I⁻ → 2Fe²⁺ + I₂（僅有極少數特殊無水合成報導，水相中無法生成）。" }),
+      "CuI2": C("Cu2+", "I-", "碘化銅（理論式）", "unstable_aq", "na", "不適用（水溶液中發生氧化還原）", "Cu²⁺ 與 I⁻ 相遇會立刻自發氧化還原。", { unstableReason: "立即分解生成白色難溶碘化亞銅與碘單質：2Cu²⁺ + 4I⁻ → 2CuI↓ + I₂。" }),
+      "Cu(CN)2": C("Cu2+", "CN-", "氰化銅（理論式）", "unstable_aq", "na", "不適用（氧化還原分解）", "Cu²⁺ 氧化氰根導致化合物極不穩定。", { unstableReason: "迅速分解為白色氰化亞銅 CuCN↓ 與劇毒氰氣 (CN)₂。" }),
+      "Fe2S3": C("Fe3+", "S2--", "硫化鐵（理論式）", "unstable_aq", "na", "不適用（氧化還原與水解）", "水溶液中 Fe³⁺ 遇 S²⁻ 不會單純沉澱出穩定的 Fe₂S₃。", { unstableReason: "發生氧化還原反應：2Fe³⁺ + 3S²⁻ → 2FeS↓ + S↓（鹼性下亦伴隨水解）。" }),
+      "Al2(CO3)3": C("Al3+", "CO3_2-", "碳酸鋁（理論式）", "unstable_aq", "na", "不適用（徹底雙水解）", "高價 Al³⁺ 極化力強，遇碳酸根發生徹底雙水解。", { unstableReason: "水溶液中立刻反應：2Al³⁺ + 3CO₃²⁻ + 3H₂O → 2Al(OH)₃↓ + 3CO₂↑。" }),
+      "Fe2(CO3)3": C("Fe3+", "CO3_2-", "碳酸鐵（理論式）", "unstable_aq", "na", "不適用（徹底雙水解）", "Fe³⁺ 與 CO₃²⁻ 在水溶液中無法共存成鹽。", { unstableReason: "徹底雙水解生成紅褐色沉澱與氣泡：2Fe³⁺ + 3CO₃²⁻ + 3H₂O → 2Fe(OH)₃↓ + 3CO₂↑。" }),
+      "Cr2(CO3)3": C("Cr3+", "CO3_2-", "碳酸鉻（理論式）", "unstable_aq", "na", "不適用（徹底雙水解）", "Cr³⁺ 與 CO₃²⁻ 在水溶液中徹底雙水解。", { unstableReason: "立刻生成灰綠色 Cr(OH)₃↓ 與 CO₂↑。" }),
+      "AgOH": C("Ag+", "OH-", "氫氧化銀（理論式）", "unstable_aq", "na", "不適用（常溫瞬間脫水）", "室溫水溶液中無法分離出氫氧化銀。", { unstableReason: "生成瞬間立刻脫水轉變為棕黑色氧化銀：2Ag⁺ + 2OH⁻ → Ag₂O↓ + H₂O。" }),
+      "Hg(OH)2": C("Hg2+", "OH-", "氫氧化汞（理論式）", "unstable_aq", "na", "不適用（瞬間脫水）", "水溶液中無法穩定存在。", { unstableReason: "立即脫水生成黃色氧化汞沉澱：Hg²⁺ + 2OH⁻ → HgO↓ + H₂O。" }),
+      "Hg2(OH)2": C("Hg2_2+", "OH-", "氫氧化亞汞（理論式）", "unstable_aq", "na", "不適用（歧化與脫水）", "亞汞離子遇強鹼立刻歧化分解。", { unstableReason: "立刻歧化並脫水為氧化汞、液態金屬汞與水：Hg₂²⁺ + 2OH⁻ → HgO↓ + Hg↓ + H₂O。" }),
+      "CuOH": C("Cu+", "OH-", "氫氧化亞銅（理論式）", "unstable_aq", "na", "不適用（迅速脫水）", "室溫水溶液中極不穩定。", { unstableReason: "迅速脫水轉變為磚紅色氧化亞銅：2CuOH → Cu₂O↓ + H₂O。" }),
+      "Hg2S": C("Hg2_2+", "S2--", "硫化亞汞（理論式）", "unstable_aq", "na", "不適用（歧化分解）", "亞汞離子與硫離子相遇立刻歧化。", { unstableReason: "立刻歧化為黑色硫化汞沉澱與金屬汞：Hg₂²⁺ + S²⁻ → HgS↓ + Hg。" }),
+      "Hg2O": C("Hg2_2+", "O2--", "氧化亞汞（理論式）", "unstable_aq", "na", "不適用（歧化分解）", "常溫下即分解為混合物。", { unstableReason: "迅速歧化分解為 HgO 與金屬汞 Hg。" }),
+      "CuNO3": C("Cu+", "NO3-", "硝酸亞銅（理論式）", "unstable_aq", "na", "不適用（水中歧化）", "未配位的 Cu⁺ 在水溶液中極不穩定。", { unstableReason: "水溶液中立刻歧化：2Cu⁺ → Cu²⁺ + Cu↓。" }),
+      "Cu2SO4": C("Cu+", "SO4_2-", "硫酸亞銅", "unstable_aq", "na", "不適用（遇水立刻歧化）", "無水物可在特殊非水溶劑中合成，但一遇水即劇烈歧化。", { unstableReason: "遇水立即歧化為藍色硫酸銅與單質銅：Cu₂SO₄ → CuSO₄ + Cu↓。" }),
+      "Fe(MnO4)2": C("Fe2+", "MnO4-", "過錳酸亞鐵（理論式）", "unstable_aq", "na", "不適用（劇烈氧化還原）", "強還原性 Fe²⁺ 與強氧化性 MnO₄⁻ 無法在水溶液中並存。", { unstableReason: "立刻發生氧化還原反應，Fe²⁺ 被氧化成 Fe³⁺，MnO₄⁻ 被還原。" }),
+      "Sn(MnO4)2": C("Sn2+", "MnO4-", "過錳酸亞錫（理論式）", "unstable_aq", "na", "不適用（劇烈氧化還原）", "強還原性 Sn²⁺ 與強氧化性 MnO₄⁻ 互斥。", { unstableReason: "水溶液中劇烈氧化還原，Sn²⁺ 被氧化至 Sn(IV)。" }),
+      "Fe2(SO3)3": C("Fe3+", "SO3_2-", "亞硫酸鐵（理論式）", "unstable_aq", "na", "不適用（氧化還原與水解）", "Fe³⁺ 與亞硫酸根在水中同時存在氧化還原與雙水解競爭。", { unstableReason: "主要發生氧化還原使 Fe³⁺ 還原為 Fe²⁺，亞硫酸根氧化為硫酸根。" }),
+      "H2MnO4": C("H+", "MnO4_2-", "錳酸（理論式）", "unstable_aq", "na", "不適用（酸化歧化）", "錳酸根（綠色）僅於強鹼性環境穩定，遇酸即歧化。", { unstableReason: "酸化立刻歧化：3MnO₄²⁻ + 4H⁺ → 2MnO₄⁻ + MnO₂↓ + 2H₂O。" }),
+      "H2FeO4": C("H+", "FeO4_2-", "高鐵酸（理論式）", "unstable_aq", "na", "不適用（酸化放氧分解）", "高鐵酸根在酸性水溶液中極度不穩定。", { unstableReason: "酸化後劇烈氧化水放出氧氣，並還原為 Fe³⁺。" }),
+      "H2S2O3": C("H+", "S2O3_2-", "硫代硫酸（理論式）", "unstable_aq", "na", "不適用（酸化立刻分解）", "硫代硫酸鹽一加酸即開始變混濁。", { unstableReason: "水溶液中迅速分解：S₂O₃²⁻ + 2H⁺ → S↓ + SO₂↑ + H₂O。" }),
+      "NH4H": C("NH4+", "H-", "氫化銨（理論式）", "unstable_aq", "na", "不適用（劇烈質子轉移）", "弱酸性銨根與強鹼性氫負離子相遇立刻反應。", { unstableReason: "劇烈反應放出氨氣與氫氣：NH₄⁺ + H⁻ → NH₃↑ + H₂↑。" }),
+      "H3OOH": C("H3O+", "OH-", "水合氫中和（非鹽類）", "unstable_aq", "na", "中和產物為純水 H₂O", "水合氫離子與氫氧根不會形成離子晶體。", { unstableReason: "瞬間完成質子轉移酸鹼中和：H₃O⁺ + OH⁻ → 2H₂O。" })
+    };
+
+    /* ============================================================
+       模組 6：由已驗證資料庫動態建構挑戰題庫
+       ============================================================ */
+    function buildVerifiedChallenges() {
+      const tiers = { basic: [], sub: [], adv: [] };
+      for (const [canonical, rec] of Object.entries(VERIFIED_COMPOUND_DB)) {
+        if (rec.existence !== "confirmed") continue;
+        if (!rec.challengeTier || !tiers[rec.challengeTier]) continue;
+        const cat = CATIONS.find(c => c.id === rec.catId);
+        const an = ANIONS.find(a => a.id === rec.anId);
+        if (!cat || !an) continue;
+        const ratio = balanceSimplestRatio(cat, an);
+        const parsed = FormulaParser.compose(cat, an, ratio.cN, ratio.aN);
+        // 雙重校驗：確保化學式解析結果與資料庫鍵完全一致
+        if (parsed.canonical !== canonical) continue;
+        tiers[rec.challengeTier].push({
+          canonical,
+          catId: rec.catId,
+          anId: rec.anId,
+          zhName: rec.name,
+          hint: rec.challengeHint || rec.desc
+        });
+      }
+      return tiers;
     }
 
-    function checkSolubility(cat, an) {
-      const c = cat.id, a = an.id;
+    /* ============================================================
+       模組 7：核心驗證管線（電荷配平 -> 化學式解析 -> 資料庫二次驗證）
+       ============================================================ */
+    function buildDefaultZhName(cat, an) {
+      if (cat.id === "H+") {
+        if (an.isAcid) return an.prefix;
+        if (an.prefix.endsWith("氫")) return an.prefix.replace(/氫$/, "");
+        return `${an.prefix}氫`;
+      }
+      return `${an.prefix}${cat.stem}`;
+    }
 
-      if (c === "H+") {
-        if (a === "OH-" || a === "O2--") return makeSol("high", "水（H₂O）本身即為最常見的極性溶劑，可與自身完全互溶。");
-        if (a === "H-") return makeSol("mid", "常溫 1 atm 下氫氣水中溶解度約 7.8 × 10⁻⁴ M（屬微溶氣體）。");
-        if (a === "HS-" || a === "S2--") return makeSol("mid", "常溫 1 atm 下 H₂S 飽和水溶液濃度約 0.1 M，位於微溶與可溶交界。");
-        if (a === "C6H5COO-") return makeSol("mid", "苯甲酸常溫水中溶解度約 0.028 M（微溶，熱水中溶解度明顯上升）。");
-        if (a === "C4-") return makeSol("mid", "甲烷為非極性氣體，常溫水中溶解度約 1.4 × 10⁻³ M（微溶）。");
-        if (a === "C2_2-") return makeSol("mid", "乙炔氣體常溫水中溶解度約 0.04 M（微溶）。");
-        if (a === "P3-" || a === "As3-") return makeSol("mid", "此氫化物氣體在常溫水中屬微溶（約 10⁻³ ~ 10⁻² M）。");
-        if (a === "SiO3_2-" || a === "SiO4_4-") return makeSol("low", "矽酸（原矽酸）極難溶於水，常以白色凝膠狀沉澱析出。");
-        return makeSol("high", "屬於易溶於水的酸類或極性小分子，水溶液濃度可輕易超過 0.1 M。");
-      }
+    function verifyCompound(cat, an, rawCatN, rawAnN) {
+      const userGcd = gcd(rawCatN, rawAnN);
+      const cN = rawCatN / userGcd;
+      const aN = rawAnN / userGcd;
+      const ratioMeta = balanceSimplestRatio(cat, an);
 
-      if (a === "H-") {
-        if (GRP1.has(c) || c === "Ba2+") return makeSol("high", "遇水劇烈反應放出氫氣，轉化為可溶性強鹼水溶液（> 0.1 M）。");
-        if (c === "Ca2+" || c === "Sr2+") return makeSol("mid", "遇水劇烈反應放出氫氣，生成微溶性鹼（Ca(OH)₂／Sr(OH)₂）。");
-        return makeSol("low", "遇水反應並生成難溶性氫氧化物沉澱（如 Mg(OH)₂、Al(OH)₃）。");
-      }
-      if (a === "O2-" || a === "O2_2-") {
-        if (GRP1.has(c) || c === "Ba2+") return makeSol("high", "遇水劇烈反應釋放氧氣，生成高溶解度的強鹼溶液（> 0.1 M）。");
-        if (c === "Ca2+" || c === "Sr2+") return makeSol("mid", "遇水緩慢反應生成微溶性鹼與過氧化氫／氧氣。");
-        return makeSol("low", "本身難溶於水，僅極緩慢與水反應。");
-      }
-      if (a === "C2_2-" || a === "C4-" || a === "N3--" || a === "P3-" || a === "As3-") {
-        if (GRP1.has(c) || c === "Ba2+") return makeSol("high", "遇水劇烈水解並放出對應氣體，水相產物為可溶性強鹼。");
-        if (c === "Ca2+" || c === "Sr2+") return makeSol("mid", "遇水劇烈反應（如電石生乙炔），生成微溶性的氫氧化鈣／鍶。");
-        return makeSol("low", "難溶於水（或遇水徹底水解生成難溶氫氧化物沉澱）。");
-      }
+      // Step 1: 獨立化學式解析與標準化
+      const parsed = FormulaParser.compose(cat, an, cN, aN);
+      const canonical = parsed.canonical;
 
-      if (cat.isComplex) return makeSol("high", "含氨錯離子通常具良好水溶性，形成澄清錯鹽溶液（> 0.1 M）。");
+      // Step 2: 向化學資料庫進行二次驗證（以 canonical 作為唯一鍵）
+      const dbRecord = VERIFIED_COMPOUND_DB[canonical] || null;
+      const iupacName = cat.iupac ? `${an.prefix}${cat.iupac}` : "";
 
-      if (GRP1.has(c) || c === "NH4+") {
-        if (c === "Li+" && a === "F-") return makeSol("mid", "氟化鋰因晶格能高，25 °C 水中溶解度約 0.05 M，是少數微溶的鹼金屬鹽！");
-        if (c === "Li+" && a === "PO4_3-") return makeSol("mid", "磷酸鋰水中溶解度約 3.4 × 10⁻³ M，屬微溶鹽。");
-        return makeSol("high", "鹼金屬（IA 族）與銨根（NH₄⁺）的鹽類絕大多數極易溶於水（> 0.1 M）。");
-      }
-
-      if (new Set(["NO3-", "ClO3-", "ClO4-", "MnO4-", "HCO3-", "HSO4-", "HSO3-", "H2PO4-", "H2PO2-", "ClO-", "ClO2-", "BrO-", "BrO4-", "IO4-", "OCN-"]).has(a)) {
-        return makeSol("high", `${an.name}鹽類在水中普遍具高溶解度（> 0.1 M），幾乎不產生沉澱。`);
-      }
-      if (a === "NO2-") {
-        if (c === "Ag+") return makeSol("mid", "亞硝酸銀（AgNO₂）25 °C 溶解度約 0.025 M，屬微溶鹽。");
-        return makeSol("high", "亞硝酸鹽多數易溶於水（> 0.1 M）。");
-      }
-      if (a === "CH3COO-" || a === "HCOO-") {
-        if (c === "Ag+") return makeSol("mid", "醋酸銀／甲酸銀在冷水中溶解度約 0.06 M，屬微溶鹽。");
-        if (c === "Hg2_2+") return makeSol("mid", "亞汞有機酸鹽溶解度約 10⁻³ M，屬微溶。");
-        return makeSol("high", "醋酸鹽與甲酸鹽絕大多數易溶於水（> 0.1 M）。");
-      }
-      if (a === "C6H5COO-") {
-        if (c === "Ca2+" || c === "Mg2+" || c === "Ba2+" || c === "Sr2+") return makeSol("mid", "鹼土金屬苯甲酸鹽在常溫水中約 10⁻² ~ 10⁻¹ M（微溶）。");
-        if (c === "Ag+") return makeSol("mid", "苯甲酸銀溶解度約 0.01 M（微溶）。");
-        return makeSol("low", "重金屬／過渡金屬苯甲酸鹽多數難溶於水（< 10⁻⁴ M）。");
-      }
-
-      if (a === "Cl-" || a === "Br-" || a === "I-") {
-        if (c === "Ag+") return makeSol("low", `鹵化銀（${a === "Cl-" ? "白色" : a === "Br-" ? "淡黃色" : "黃色"}沉澱）極難溶於水與稀硝酸（< 10⁻⁴ M）。`);
-        if (c === "Hg2_2+") return makeSol("low", "亞汞鹵化物（如甘汞 Hg₂Cl₂ 白色沉澱）極難溶於水（< 10⁻⁴ M）。");
-        if (c === "Cu+" && a === "I-") return makeSol("low", "碘化亞銅（CuI）為極難溶白色沉澱（約 1 × 10⁻⁶ M）。");
-        if (c === "Hg2+" && a === "I-") return makeSol("low", "碘化汞（HgI₂）為鮮紅色難溶沉澱（< 10⁻⁴ M）。");
-        if (c === "Au+" || (c === "Pt2+" && a !== "Cl-")) return makeSol("low", "此貴金屬低價鹵化物難溶於水（< 10⁻⁴ M）。");
-        if (c === "Pb2+") {
-          const pbNote = a === "I-"
-            ? "碘化鉛冷水中溶解度約 1.6 × 10⁻³ M（微溶亮黃色沉澱），加熱可溶並在冷卻時析出「黃金雨」！"
-            : "鹵化鉛（PbCl₂／PbBr₂）在冷水中屬微溶（約 0.02 ~ 0.04 M），但熱水中可大幅溶解。";
-          return makeSol("mid", pbNote);
-        }
-        if (c === "Cu+" && (a === "Cl-" || a === "Br-")) return makeSol("mid", "氯化亞銅／溴化亞銅溶解度約 2~4 × 10⁻⁴ M，屬微溶白色固體。");
-        if (c === "Tl+") return makeSol("mid", "亞鉈鹵化物溶解度介於 2 × 10⁻⁴ ~ 1.4 × 10⁻² M，屬微溶。");
-        if (c === "Hg2+" && a === "Br-") return makeSol("mid", "溴化汞常溫溶解度約 0.017 M（微溶）。");
-        return makeSol("high", "絕大多數氯化物、溴化物與碘化物皆易溶於水（> 0.1 M）。");
-      }
-
-      if (a === "F-") {
-        if (new Set(["Ag+", "Tl+", "Zn2+", "Fe2+", "Sn2+", "Sn4+", "Sb3+", "Hg2+"]).has(c)) {
-          return makeSol("high", c === "Ag+" ? "氟化銀（AgF）與其他鹵化銀不同，極易溶於水！" : "此氟化物可溶於水（> 0.1 M）。");
-        }
-        if (new Set(["Mg2+", "Ca2+", "Sr2+", "Ba2+", "Pb2+", "Cu2+", "Al3+", "Fe3+", "Cr3+", "Ni2+", "Co2+", "Mn2+", "Cd2+"]).has(c)) {
-          return makeSol("mid", "此氟化物（如螢石 CaF₂、MgF₂、BaF₂、PbF₂）溶解度介於 10⁻⁴ ~ 10⁻¹ M，屬微溶。");
-        }
-        return makeSol("low", "此高價／稀土金屬氟化物難溶於水（< 10⁻⁴ M）。");
-      }
-
-      if (a === "SO4_2-") {
-        if (c === "Ba2+") return makeSol("low", "硫酸鋇（BaSO₄）溶解度僅約 1 × 10⁻⁵ M，極難溶於水與強酸（白色沉澱）。");
-        if (c === "Pb2+") return makeSol("low", "硫酸鉛（PbSO₄）為極難溶白色沉澱（溶解度約 10⁻⁴ M 等級，歸類為難溶）。");
-        if (c === "Ca2+" || c === "Sr2+" || c === "Ag+" || c === "Hg2_2+") {
-          const map = { "Ca2+": "約 0.015 M（石膏）", "Sr2+": "約 6 × 10⁻⁴ M", "Ag+": "約 0.026 M", "Hg2_2+": "約 1.2 × 10⁻³ M" };
-          return makeSol("mid", `此硫酸鹽屬經典微溶鹽，25 °C 水中溶解度${map[c]}。`);
-        }
-        return makeSol("high", "多數硫酸鹽（如 CuSO₄、FeSO₄、MgSO₄、ZnSO₄ 等）易溶於水（> 0.1 M）。");
-      }
-
-      if (a === "OH-") {
-        if (c === "Ba2+" || c === "Tl+") return makeSol("high", "氫氧化鋇（約 0.23 M）與氫氧化亞鉈為可溶性強鹼（> 0.1 M）。");
-        if (c === "Ca2+" || c === "Sr2+") return makeSol("mid", c === "Ca2+" ? "氫氧化鈣溶解度約 0.022 M（微溶），其上層清液即為「澄清石灰水」。" : "氫氧化鍶常溫溶解度約 0.066 M（微溶）。");
-        const colorHints = {
-          "Fe3+": "紅褐色膠狀沉澱",
-          "Fe2+": "白色沉澱（遇空氣迅速變灰綠→紅褐）",
-          "Cu2+": "天藍色絮狀沉澱",
-          "Al3+": "白色膠狀兩性沉澱",
-          "Mg2+": "白色難溶沉澱（胃藥鎂乳）",
-          "Zn2+": "白色兩性沉澱",
-          "Cr3+": "灰綠色兩性沉澱",
-          "Ni2+": "蘋果綠色沉澱",
-          "Co2+": "粉紅色沉澱"
+      if (dbRecord) {
+        const exMeta = EXISTENCE_META[dbRecord.existence];
+        const solMeta = SOL_META[dbRecord.solLevel] || SOL_META.na;
+        return {
+          canonical,
+          formulaHTML: parsed.html,
+          parserNote: parsed.parserNote,
+          zhName: dbRecord.name,
+          iupacName,
+          existence: dbRecord.existence,
+          exMeta,
+          solLevel: dbRecord.solLevel,
+          solMeta,
+          solValue: dbRecord.solValue,
+          solNote: dbRecord.solNote || "",
+          conditionNote: dbRecord.conditionNote || "",
+          unstableReason: dbRecord.unstableReason || "",
+          desc: dbRecord.desc,
+          cN, aN,
+          rawCatN, rawAnN,
+          simplified: userGcd > 1,
+          ratioMeta,
+          verifiedInDb: true
         };
-        const extra = colorHints[c] ? `（${colorHints[c]}）` : "";
-        return makeSol("low", `多數金屬氫氧化物難溶於水（< 10⁻⁴ M）${extra}。`);
       }
 
-      if (a === "O2--") {
-        if (c === "Ba2+") return makeSol("high", "氧化鋇遇水反應生成可溶性強鹼氫氧化鋇（> 0.1 M）。");
-        if (c === "Ca2+" || c === "Sr2+") return makeSol("mid", "氧化鈣（生石灰）／氧化鍶遇水劇烈放熱，生成微溶性強鹼。");
-        return makeSol("low", "絕大多數過渡金屬與主族金屬氧化物（如 Fe₂O₃、CuO、Cu₂O、Al₂O₃、ZnO）難溶於水（< 10⁻⁴ M）。");
-      }
-
-      if (a === "S2--" || a === "S2_2-" || a === "Se2-" || a === "Te2-") {
-        if (a === "S2--" && (c === "Ba2+" || c === "Sr2+")) return makeSol("high", "硫化鋇／硫化鍶可溶於水並伴隨水解（> 0.1 M）。");
-        if (a === "S2--" && (c === "Ca2+" || c === "Mg2+")) return makeSol("mid", "硫化鈣／硫化鎂微溶於水且易水解放出少量 H₂S。");
-        return makeSol("low", "重金屬與過渡金屬硫化物（如 CuS、Ag₂S、PbS、HgS、FeS、ZnS、黃鐵礦 FeS₂）極度難溶於水（遠低於 10⁻⁴ M）。");
-      }
-      if (a === "HS-") {
-        if (GRP2.has(c)) return makeSol("high", "鹼土金屬硫氫化物可溶於水（> 0.1 M）。");
-        return makeSol("low", "重金屬硫氫化物極易轉化為難溶硫化物沉澱（< 10⁻⁴ M）。");
-      }
-
-      if (a === "CO3_2-") {
-        if (c === "Mg2+") return makeSol("mid", "碳酸鎂 25 °C 溶解度約 1.2 × 10⁻³ M，屬微溶鹽。");
-        return makeSol("low", "除 IA 族、NH₄⁺ 外，絕大多數碳酸鹽（如碳酸鈣 CaCO₃、BaCO₃）難溶於水（< 10⁻⁴ M），但可溶於酸並冒 CO₂ 氣泡。");
-      }
-      if (a === "SO3_2-") {
-        if (c === "Mg2+" || c === "Ca2+") return makeSol("mid", "亞硫酸鎂／亞硫酸鈣溶解度介於 3 × 10⁻⁴ ~ 0.05 M，屬微溶鹽。");
-        return makeSol("low", "除 IA 族、NH₄⁺ 外，多數亞硫酸鹽難溶於水（< 10⁻⁴ M）。");
-      }
-      if (a === "CrO4_2-") {
-        if (c === "Mg2+" || c === "Ca2+") return makeSol("high", "鉻酸鎂與鉻酸鈣可溶於水（> 0.1 M）。");
-        if (c === "Sr2+") return makeSol("mid", "鉻酸鍶 25 °C 溶解度約 6 × 10⁻³ M，屬微溶黃色固體。");
-        return makeSol("low", "重金屬鉻酸鹽（如黃色 BaCrO₄、PbCrO₄ 與磚紅色 Ag₂CrO₄）難溶於水（< 10⁻⁴ M）。");
-      }
-      if (a === "Cr2O7_2-") {
-        if (c === "Ag+") return makeSol("mid", "重鉻酸銀溶解度約 1.9 × 10⁻⁴ M，屬微溶紅褐色固體。");
-        if (c === "Pb2+" || c === "Ba2+") return makeSol("low", "此重鉻酸鹽難溶於水（< 10⁻⁴ M）。");
-        return makeSol("high", "多數重鉻酸鹽易溶於水（> 0.1 M）。");
-      }
-      if (a === "C2O4_2-") {
-        if (c === "Mg2+") return makeSol("mid", "草酸鎂溶解度約 3 × 10⁻³ M（微溶）。");
-        return makeSol("low", "除 IA 族與 NH₄⁺ 外，多數草酸鹽（如草酸鈣 CaC₂O₄，腎結石常見成分）難溶於水（< 10⁻⁴ M）。");
-      }
-      if (new Set(["PO4_3-", "SiO3_2-", "SiO4_4-", "BO3_3-", "AsO4_3-", "AsO3_3-", "P2O7_4-", "SeO3_2-"]).has(a)) {
-        return makeSol("low", `除 IA 族與 NH₄⁺ 外，絕大多數${an.name}鹽皆難溶於水（< 10⁻⁴ M）。`);
-      }
-      if (a === "HPO4_2-" || a === "HPO3_2-") {
-        if (GRP2.has(c)) return makeSol("mid", "鹼土金屬磷酸氫鹽／亞磷酸鹽溶解度約 10⁻³ M，屬微溶。");
-        return makeSol("low", "重金屬磷酸氫鹽多難溶於水（< 10⁻⁴ M）。");
-      }
-
-      if (a === "CN-") {
-        if (GRP2.has(c) || c === "Hg2+") return makeSol("high", c === "Hg2+" ? "氰化汞（Hg(CN)₂）為共價性較高的可溶鹽（約 0.37 M）。" : "鹼土金屬氰化物可溶於水（> 0.1 M）。");
-        return makeSol("low", "過渡金屬與重金屬氰化物（如 AgCN、CuCN、Zn(CN)₂）難溶於水（< 10⁻⁴ M）。");
-      }
-      if (a === "SCN-") {
-        if (c === "Ag+" || c === "Cu+" || c === "Hg2_2+") return makeSol("low", "此硫氰酸鹽為白色難溶沉澱（< 10⁻⁴ M）。");
-        if (c === "Pb2+" || c === "Hg2+") return makeSol("mid", "硫氰酸鉛／汞在常溫水中屬微溶（10⁻³ ~ 10⁻² M）。");
-        return makeSol("high", "多數硫氰酸鹽易溶於水（如血紅色的 Fe(SCN)₃ 水溶液）。");
-      }
-      if (a === "S2O3_2-") {
-        if (c === "Ba2+" || c === "Pb2+" || c === "Ag+") return makeSol("mid", "此硫代硫酸鹽溶解度介於 10⁻⁴ ~ 10⁻² M（微溶；過量 S₂O₃²⁻ 可使其錯合溶解）。");
-        return makeSol("high", "多數硫代硫酸鹽易溶於水（> 0.1 M）。");
-      }
-      if (a === "FeCN6_4-" || a === "FeCN6_3-") {
-        if (c === "Ca2+" || c === "Mg2+" || c === "Sr2+") return makeSol("high", "鹼土金屬氰合鐵酸鹽多數可溶於水（> 0.1 M）。");
-        if (c === "Ba2+") return makeSol("mid", "亞鐵氰化鋇常溫溶解度約 10⁻³ M，屬微溶。");
-        return makeSol("low", c === "Fe3+" && a === "FeCN6_4-" ? "普魯士藍（Fe₄[Fe(CN)₆]₃）為極難溶的深藍色沉澱（< 10⁻⁴ M）。" : "過渡金屬與重金屬的氰合鐵酸鹽極難溶於水（< 10⁻⁴ M）。");
-      }
-      if (a === "IO3-") {
-        if (c === "Mg2+") return makeSol("high", "碘酸鎂可溶於水（> 0.1 M）。");
-        if (c === "Ca2+" || c === "Sr2+" || c === "Ba2+" || c === "Ag+") return makeSol("mid", "此碘酸鹽溶解度介於 1.7 × 10⁻⁴ ~ 6 × 10⁻³ M，屬微溶。");
-        return makeSol("low", "多數重金屬碘酸鹽（如 Pb(IO₃)₂）難溶於水（< 10⁻⁴ M）。");
-      }
-      if (a === "BrO3-") {
-        if (c === "Ag+" || c === "Ba2+" || c === "Pb2+") return makeSol("mid", "此溴酸鹽常溫溶解度約 0.008 ~ 0.03 M，屬微溶。");
-        return makeSol("high", "多數溴酸鹽易溶於水（> 0.1 M）。");
-      }
-      if (a === "N3-") {
-        if (c === "Ag+" || c === "Pb2+" || c === "Hg2_2+" || c === "Cu+") return makeSol("low", "重金屬疊氮化物難溶於水且對撞擊敏感（< 10⁻⁴ M）。");
-        return makeSol("high", "鹼土金屬等疊氮化物可溶於水（> 0.1 M）。");
-      }
-      if (a === "B4O7_2-") {
-        if (GRP2.has(c)) return makeSol("mid", "鹼土金屬四硼酸鹽在冷水中屬微溶（10⁻³ ~ 10⁻² M）。");
-        return makeSol("low", "重金屬四硼酸鹽難溶於水（< 10⁻⁴ M）。");
-      }
-
-      return makeSol("high", "此鹽類在常溫水中屬可溶（> 0.1 M）。");
+      // 資料庫未收錄 -> 嚴格歸類為「資料不足」，絕不判定不存在，也不推測溶解度
+      return {
+        canonical,
+        formulaHTML: parsed.html,
+        parserNote: parsed.parserNote,
+        zhName: buildDefaultZhName(cat, an),
+        iupacName,
+        existence: "insufficient",
+        exMeta: EXISTENCE_META.insufficient,
+        solLevel: "na",
+        solMeta: { level: "na", label: "溶解度資料不足（未收錄個別實測值）", short: "資料不足", rangeHTML: "未驗證", color: "#64748b" },
+        solValue: "尚未收錄個別化合物實測數據",
+        solNote: "",
+        conditionNote: "",
+        unstableReason: "",
+        desc: `依電荷平衡推導出最簡整數比 ${cN} : ${aN} 與理論化學式 ${canonical}。但本系統資料庫尚未收錄此個別化合物的實驗結構與實測溶解度資料，因此不直接判定它不存在，也不以離子通則推測溶解度。`,
+        cN, aN,
+        rawCatN, rawAnN,
+        simplified: userGcd > 1,
+        ratioMeta,
+        verifiedInDb: false
+      };
     }
 
     /* ============================================================
-       4. 自然界存在性與穩定性化學診斷引擎
-       ============================================================ */
-    const STRONG_OX_CATS = new Set(["Ce4+", "Pb4+", "Mn4+", "Mn3+", "Co3+", "Ni3+", "Au3+", "Tl3+", "Pt4+"]);
-    const STRONG_RED_ANS = new Set(["I-", "S2--", "HS-", "SO3_2-", "HSO3-", "S2O3_2-", "S2O5_2-", "H2PO2-", "HPO3_2-", "I3-"]);
-    const STRONG_RED_CATS = new Set(["Fe2+", "Sn2+", "Cr2+", "Ti2+", "Ti3+", "V2+", "V3+", "Cu+", "Ce3+"]);
-    const STRONG_OX_ANS = new Set(["MnO4-", "Cr2O7_2-", "ClO-", "ClO2-", "ClO3-", "BrO-", "BrO2-", "BrO3-", "BrO4-", "IO-", "IO2-", "IO4-", "FeO4_2-", "S2O8_2-"]);
-    const HIGH_HYDROLYSIS_CATS = new Set(["Al3+", "Fe3+", "Cr3+", "Ga3+", "Sc3+", "Ti3+", "V3+", "Sb3+", "Bi3+", "Au3+", "Tl3+", "Sn4+", "Pb4+", "Pt4+", "Ti4+", "Mn4+", "Ce4+", "Zr4+"]);
-    const CAT4 = new Set(["Sn4+", "Pb4+", "Pt4+", "Ti4+", "Mn4+", "Ce4+", "Zr4+"]);
-
-    function checkChemicalReality(cat, an, preset) {
-      if (preset && preset.reality) return preset.reality;
-      const c = cat.id, a = an.id;
-
-      if (c === "H3O+") {
-        if (a === "OH-" || a === "O2--") {
-          return { status: "nonexistent", badge: "❌ 自然界不存在（立刻中和）", reason: "水合氫離子與氫氧根／氧離子相遇會瞬間質子轉移中和成純水（H₃O⁺ + OH⁻ → 2H₂O），不會形成離子鹽。" };
-        }
-        return { status: "nonexistent", badge: "❌ 自然界不存在固體鹽", reason: "水合氫離子（H₃O⁺）是質子在水中的水合形態，主要存在於酸性水溶液，常溫下無法與此陰離子形成自然界獨立的離子化合物。" };
-      }
-
-      if (a === "OH-") {
-        if (c === "Ag+") return { status: "nonexistent", badge: "❌ 自然界不存在（瞬間脫水）", reason: "氫氧化銀（AgOH）在常溫下無法存在，生成瞬間會立刻脫水變成棕黑色氧化銀沉澱（2AgOH → Ag₂O↓ + H₂O）。" };
-        if (c === "Hg2+") return { status: "nonexistent", badge: "❌ 自然界不存在（瞬間脫水）", reason: "氫氧化汞（Hg(OH)₂）不存在，生成瞬間會立刻脫水變成黃色氧化汞（HgO↓ + H₂O）。" };
-        if (c === "Hg2_2+") return { status: "nonexistent", badge: "❌ 自然界不存在（歧化分解）", reason: "氫氧化亞汞不存在，會立刻歧化並脫水分解為氧化汞、液態金屬汞與水（HgO + Hg + H₂O）。" };
-        if (c === "Cu+") return { status: "nonexistent", badge: "❌ 自然界不存在（瞬間脫水）", reason: "氫氧化亞銅（CuOH）極不穩定，會迅速脫水轉變成磚紅色的氧化亞銅（Cu₂O）。" };
-        if (c === "NH4+") return { status: "unstable", badge: "⚠️ 僅存於水溶液（氨水）", reason: "自然界不存在純固體「氫氧化銨」，氨氣溶於水主要以一水合氨（NH₃·H₂O）分子形式存在，且極易揮發出氨氣。" };
-        if (c === "Au+" || c === "Au3+") return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "金無法形成穩定的簡單離子型氫氧化物，易脫水成水合氧化金或還原成單質金。" };
-      }
-
-      if (c === "Hg2_2+") {
-        if (a === "S2--" || a === "HS-") return { status: "nonexistent", badge: "❌ 自然界不存在（歧化分解）", reason: "硫化亞汞（Hg₂S）不存在！生成瞬間會立刻歧化分解為黑色硫化汞與金屬汞（Hg₂S → HgS↓ + Hg）。" };
-        if (a === "O2--") return { status: "nonexistent", badge: "❌ 自然界不存在（歧化分解）", reason: "氧化亞汞（Hg₂O）在常溫下不存在，會分解為氧化汞與金屬汞的混合物（HgO + Hg）。" };
-        if (a === "CN-") return { status: "nonexistent", badge: "❌ 自然界不存在（歧化分解）", reason: "氰化亞汞不存在，會迅速歧化為氰化汞 Hg(CN)₂ 與金屬汞。" };
-      }
-
-      if (c === "Fe3+" && a === "I-") return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: "碘化鐵（FeI₃）不存在！Fe³⁺ 氧化力強於 I₂，相遇會立刻發生氧化還原反應：2Fe³⁺ + 2I⁻ → 2Fe²⁺ + I₂。" };
-      if (c === "Cu2+" && a === "I-") return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: "碘化銅（CuI₂）不存在！Cu²⁺ 會立刻把 I⁻ 氧化成碘單質，實際生成白色碘化亞銅沉澱：2Cu²⁺ + 4I⁻ → 2CuI↓ + I₂。" };
-      if (c === "Cu2+" && a === "CN-") return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原分解）", reason: "氰化銅（Cu(CN)₂）極不穩定，會迅速分解為白色氰化亞銅 CuCN 與劇毒氰氣 (CN)₂。" };
-      if (c === "Fe3+" && (a === "S2--" || a === "HS-")) return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: "硫化鐵（Fe₂S₃）無法在水中穩定生成，Fe³⁺ 會立刻氧化 S²⁻，實際生成硫化亞鐵與硫單質（2Fe³⁺ + 3S²⁻ → 2FeS↓ + S↓）。" };
-      if (c === "Fe3+" && (a === "SO3_2-" || a === "HSO3-" || a === "S2O3_2-" || a === "S2O5_2-" || a === "H2PO2-")) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: `${cat.name} 具明顯氧化性，遇具還原性的 ${an.name} 會發生氧化還原反應（Fe³⁺ 被還原為 Fe²⁺），無法穩定鍵結成此鹽。` };
-      }
-
-      if (a === "H-") {
-        if (c === "NH4+") return { status: "nonexistent", badge: "❌ 自然界不存在（劇烈放氫）", reason: "銨根的 H⁺ 與氫負離子 H⁻ 會劇烈發生酸鹼中和並放出大量氫氣（NH₄⁺ + H⁻ → NH₃↑ + H₂↑）。" };
-        if (c !== "H+" && !GRP1.has(c) && !GRP2.has(c) && c !== "Al3+") {
-          return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "氫負離子（H⁻）具極強還原性與鹼性，僅能與活潑主族金屬（IA、IIA、Al）形成氫化物，無法與此陽離子穩定形成離子化合物。" };
-        }
-      }
-
-      if (a === "O2-") {
-        if (!new Set(["Na+", "K+", "Rb+", "Cs+", "Ca2+", "Sr2+", "Ba2+"]).has(c)) {
-          return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "超氧根（O₂⁻）極易分解，必須搭配體積大、極化力弱的鹼金屬或重鹼土金屬陽離子（如 K⁺、Rb⁺、Cs⁺、Ba²⁺）才能穩定晶格。" };
-        }
-      }
-      if (a === "O2_2-") {
-        if (!new Set(["H+", "Li+", "Na+", "K+", "Rb+", "Cs+", "Mg2+", "Ca2+", "Sr2+", "Ba2+", "Zn2+", "Cd2+"]).has(c)) {
-          return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "過氧根（O₂²⁻）具強氧化性且易受極化分解，無法與此陽離子形成自然界穩定的離子型過氧化物（多半會分解為普通氧化物並釋出 O₂）。" };
-        }
-      }
-
-      if (STRONG_OX_CATS.has(c) && STRONG_RED_ANS.has(a)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: `${cat.name} 為強氧化劑，而 ${an.name} 為強還原劑，兩者相遇會直接發生劇烈氧化還原反應，無法共存成單一穩定化合物。` };
-      }
-      if (STRONG_RED_CATS.has(c) && STRONG_OX_ANS.has(a)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在（氧化還原互斥）", reason: `低價還原性陽離子 ${cat.name} 遇強氧化性酸根 ${an.name} 會立刻被氧化成高價態，自然界不存在此化合物。` };
-      }
-
-      if (HIGH_HYDROLYSIS_CATS.has(c) && new Set(["CO3_2-", "HCO3-", "AlO2-", "AlOH4-", "ZnO2_2-", "SnO2_2-"]).has(a)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在（完全雙水解）", reason: `${cat.name} 電荷高、極化力極強，與 ${an.name} 相遇會發生徹底雙水解反應（直接生成氫氧化物沉澱並釋出 CO₂ 氣體），自然界無法分離出此鹽類。` };
-      }
-      if (CAT4.has(c) && new Set(["NO2-", "SO3_2-", "HSO3-", "ClO-", "ClO2-", "BrO-", "IO-", "N2O2_2-", "H2PO2-", "HCOO-", "CH3COO-"]).has(a)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在（易水解／共價化）", reason: `+4 價陽離子極化力過強，在自然界幾乎不會以簡單離子鍵與 ${an.name} 形成穩定鹽類，通常直接水解為水合氧化物。` };
-      }
-      if ((c === "Al3+" || c === "Cr3+") && (a === "S2--" || a === "HS-")) {
-        return { status: "unstable", badge: "⚠️ 僅存於無水狀態（遇水完全水解）", reason: "此硫化物僅能在絕對無水條件下高溫製備，一接觸水就會徹底水解成氫氧化物沉澱與臭雞蛋味的 H₂S 氣體。" };
-      }
-
-      if (c === "NH4+" && new Set(["O2--", "N3--", "P3-", "As3-", "C4-", "C2_2-", "AlO2-", "AlOH4-", "ZnO2_2-", "SnO2_2-", "FeO4_2-"]).has(a)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在（質子轉移）", reason: "銨根離子（NH₄⁺）具弱酸性，遇強鹼性陰離子會立刻發生酸鹼反應放出氨氣（NH₃），無法形成穩定固體化合物。" };
-      }
-
-      if (c === "H+") {
-        if (a === "MnO4_2-") return { status: "nonexistent", badge: "❌ 自然界不存在（立刻歧化）", reason: "錳酸（H₂MnO₄）無法存在！錳酸根一遇酸就會立刻歧化為紫紅色過錳酸根 MnO₄⁻ 與黑色二氧化錳 MnO₂↓。" };
-        if (a === "FeO4_2-") return { status: "nonexistent", badge: "❌ 自然界不存在（劇烈放氧）", reason: "高鐵酸（H₂FeO₄）不存在，高鐵酸根酸化會立刻分解為 Fe³⁺ 與大量氧氣。" };
-        if (a === "S2O3_2-") return { status: "nonexistent", badge: "❌ 自然界不存在（立刻分解）", reason: "硫代硫酸（H₂S₂O₃）極不穩定無法分離，酸化瞬間即分解為黃色硫沉澱、二氧化硫氣體與水（S↓ + SO₂↑ + H₂O）。" };
-        if (a === "S2O5_2-") return { status: "nonexistent", badge: "❌ 自然界不存在（立刻分解）", reason: "焦亞硫酸不存在，遇水與酸即轉化為亞硫酸並放出 SO₂ 氣體。" };
-        if (a === "AlO2-" || a === "AlOH4-" || a === "ZnO2_2-" || a === "SnO2_2-") {
-          return { status: "nonexistent", badge: "❌ 自然界不存在（酸化沉澱）", reason: "兩性金屬酸根遇 H⁺ 會直接中和生成對應的白色氫氧化物沉澱（如 Al(OH)₃↓、Zn(OH)₂↓），並非此種鹽類。" };
-        }
-        if (a === "BrO2-" || a === "IO2-") return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "亞溴酸／亞碘酸在自然界極度不穩定，幾乎瞬間歧化分解。" };
-        if (new Set(["ClO2-", "BrO-", "IO-", "N2O2_2-", "S2_2-"]).has(a)) {
-          return { status: "unstable", badge: "⚠️ 極不穩定／僅存於低溫稀溶液", reason: "此類酸無法在常溫下長期保存，極易自行分解或歧化。" };
-        }
-      }
-
-      if (a === "C4-" && !new Set(["H+", "Be2+", "Al3+"]).has(c)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "離子型碳化物（甲烷化物 C⁴⁻）極為罕見，已知穩定的主要僅有碳化鋁（Al₄C₃）與碳化鈹（Be₂C）。" };
-      }
-      if (a === "C2_2-" && !new Set(["H+", "Li+", "Na+", "K+", "Rb+", "Cs+", "Be2+", "Mg2+", "Ca2+", "Sr2+", "Ba2+", "Cu+", "Ag+"]).has(c)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "碳化二離子（乙炔化物）主要僅與鹼金屬、鹼土金屬及 Cu⁺、Ag⁺ 形成化合物，自然界不存在此組合。" };
-      }
-      if (a === "I3-" && !new Set(["K+", "Rb+", "Cs+", "NH4+", "Tl+"]).has(c)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在固體鹽", reason: "三碘離子（I₃⁻）體積龐大且易分解出 I₂，必須搭配大尺寸單價陽離子（如 K⁺、Rb⁺、Cs⁺、NH₄⁺）才能形成穩定晶體。" };
-      }
-      if (a === "FeO4_2-" && !new Set(["Na+", "K+", "Rb+", "Cs+", "Ca2+", "Sr2+", "Ba2+"]).has(c)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "高鐵酸根（FeO₄²⁻）具超強氧化性，僅能與鹼金屬及部分鹼土金屬形成固體鹽，遇其他陽離子易劇烈分解。" };
-      }
-      if (a === "BrO2-" || a === "IO2-") {
-        if (!new Set(["Na+", "K+", "Ba2+", "Ca2+"]).has(c)) {
-          return { status: "nonexistent", badge: "❌ 自然界不存在", reason: `${an.name} 本身極度不穩定，自然界幾乎不存在對應的穩定鹽類。` };
-        }
-        return { status: "unstable", badge: "⚠️ 極不穩定／易歧化", reason: `${an.name} 鹽類在常溫下易緩慢歧化為對應的鹵化物與鹵酸鹽。` };
-      }
-
-      if ((c === "Au+" || c === "Au3+") && !new Set(["F-", "Cl-", "Br-", "I-", "CN-", "SCN-", "O2--", "S2--", "Se2-", "Te2-"]).has(a)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在", reason: "金的化學性質極惰性，自然界與實驗室皆不形成此類簡單含氧酸離子鹽。" };
-      }
-      if (c === "Cu+" && new Set(["NO3-", "NO2-", "SO4_2-", "ClO3-", "ClO4-", "CO3_2-", "HCO3-", "PO4_3-", "CH3COO-", "HCOO-", "C2O4_2-"]).has(a)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在（易歧化）", reason: "亞銅離子（Cu⁺）在水中極易歧化為 Cu²⁺ 與單質銅（2Cu⁺ → Cu²⁺ + Cu），僅在形成難溶化合物（如 CuCl、CuI、Cu₂O、Cu₂S、CuCN）時才穩定存在。" };
-      }
-      if (new Set(["Co3+", "Ni3+", "Mn3+"]).has(c) && !new Set(["F-", "O2--", "SO4_2-"]).has(a)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在（極強氧化）", reason: `未配位的簡單 ${cat.name} 具超強氧化力，會直接氧化陰離子或水分子，無法形成此類常見簡單鹽。` };
-      }
-      if ((c === "Ti2+" || c === "V2+") && !new Set(["F-", "Cl-", "Br-", "I-", "O2--", "S2--"]).has(a)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在（極強還原）", reason: `${cat.name} 是極強還原劑，會直接還原水或含氧酸根並放出氫氣，僅能以無水鹵化物或氧化物形態存在。` };
-      }
-      if ((c === "AgNH32+" || c === "CuNH34_2+") && new Set(["S2--", "HS-", "CN-", "H-", "O2--", "O2_2-", "O2-", "N3--", "P3-", "As3-", "C4-", "C2_2-"]).has(a)) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在（錯離子破壞）", reason: `${an.name} 會破壞 ${cat.name} 的氨配位結構，直接生成更難溶的沉澱（如 Ag₂S、CuS）或發生副反應。` };
-      }
-      if (new Set(["N3--", "P3-", "As3-"]).has(a) && (cat.isComplex || cat.multiWrap || c === "Au+" || c === "Au3+" || c === "Pt2+" || c === "Pt4+")) {
-        return { status: "nonexistent", badge: "❌ 自然界不存在", reason: `${an.name} 無法與多原子陽離子或惰性貴金屬形成穩定離子化合物。` };
-      }
-
-      return { status: "stable", badge: "✅ 自然界真實存在", reason: "" };
-    }
-
-    /* ============================================================
-       5. 挑戰題庫
-       ============================================================ */
-    const CHALLENGES = {
-      basic: [
-        { cat: "Na+", an: "Cl-", hint: "廚房裡最常見的食鹽（可溶）" },
-        { cat: "H+", an: "HS-", hint: "臭雞蛋味的硫化氫（氫原子會合併為 H₂S，屬微溶）" },
-        { cat: "Ca2+", an: "CO3_2-", hint: "大理石與貝殼的主要成分（難溶白色沉澱）" },
-        { cat: "Ca2+", an: "SO4_2-", hint: "建築石膏與豆腐凝固劑（微溶鹽代表）" },
-        { cat: "Mg2+", an: "OH-", hint: "胃藥「鎂乳」的主要成分（難溶白色沉澱）" },
-        { cat: "Ag+", an: "Cl-", hint: "檢驗氯離子時的難溶白色沉澱" },
-        { cat: "NH4+", an: "SO4_2-", hint: "常見可溶性氮肥，需用到多原子陽離子括號" },
-        { cat: "Ba2+", an: "SO4_2-", hint: "醫院照腸胃 X 光喝的「鋇餐」（極難溶）" }
-      ],
-      sub: [
-        { cat: "Fe2+", an: "Cl-", hint: "可溶，水溶液呈淡綠色，鐵為較低價 +2" },
-        { cat: "Fe2+", an: "SO4_2-", hint: "俗稱「綠礬」，可溶，含亞鐵離子" },
-        { cat: "Cu+", an: "O2--", hint: "檢驗葡萄糖時產生的磚紅色難溶沉澱（亞銅）" },
-        { cat: "Hg2_2+", an: "Cl-", hint: "俗稱「甘汞」，難溶白色沉澱，由雙聚亞汞構成！" },
-        { cat: "Na+", an: "NO2-", hint: "可溶，香腸培根中的保色劑「亞硝酸鈉」" },
-        { cat: "Na+", an: "ClO-", hint: "可溶，家用漂白水有效成分「次氯酸鈉」" },
-        { cat: "Na+", an: "SO3_2-", hint: "可溶，具還原力的「亞硫酸鈉」" },
-        { cat: "Sn2+", an: "Cl-", hint: "可溶，強還原劑「氯化亞錫」" },
-        { cat: "K+", an: "FeCN6_4-", hint: "可溶，俗稱「黃血鹽」，含亞鐵氰化根" }
-      ],
-      adv: [
-        { cat: "Fe3+", an: "FeCN6_4-", hint: "難溶深藍顏料「普魯士藍」" },
-        { cat: "Na+", an: "O2_2-", hint: "潛艇用供氧劑「過氧化鈉」（搜尋 O2(2-) 或 過氧根）" },
-        { cat: "Ca2+", an: "CH3COO-", hint: "「醋酸鈣」（可溶），記得有機酸根寫在前面" },
-        { cat: "Ca2+", an: "PO4_3-", hint: "骨骼與牙齒的主要難溶成分（+2 與 -3）" },
-        { cat: "K+", an: "Cr2O7_2-", hint: "可溶橘紅色強氧化劑「重鉻酸鉀」" },
-        { cat: "K+", an: "MnO4-", hint: "可溶紫紅色強氧化劑「過錳酸鉀」" },
-        { cat: "Fe2+", an: "S2_2-", hint: "難溶礦物「愚人金」黃鐵礦（亞鐵 + 二硫）" },
-        { cat: "Pb2+", an: "I-", hint: "微溶亮黃色結晶，冷卻時閃耀「黃金雨」的碘化鉛" }
-      ]
-    };
-
-    /* ============================================================
-       6. 狀態與化學式合併／命名引擎
+       模組 8：狀態、音效與粒子特效
        ============================================================ */
     const state = {
       chamber: [],
@@ -1506,15 +1565,11 @@
       currentChallenge: null,
       score: 0,
       streak: 0,
-      dex: JSON.parse(localStorage.getItem("ion_lab_dex_v3") || "{}")
+      dex: JSON.parse(localStorage.getItem("ion_lab_dex_v4") || "{}")
     };
 
     let uidSeq = 1;
-    const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
-
-    function toSubHTML(str) {
-      return str.replace(/(\d+)/g, "<sub>$1</sub>");
-    }
+    let VERIFIED_CHALLENGES = null;
 
     function chargeToSup(ch) {
       const abs = Math.abs(ch);
@@ -1523,91 +1578,9 @@
     }
 
     function ionSymbolHTML(ion) {
-      return `${toSubHTML(ion.sym)}<sup>${chargeToSup(ion.charge)}</sup>`;
+      return `${FormulaParser.toHTML(ion.sym)}<sup>${chargeToSup(ion.charge)}</sup>`;
     }
 
-    function normalizeSearchText(str) {
-      const map = {
-        "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9",
-        "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9",
-        "⁺":"+","⁻":"-","−":"-","－":"-","＋":"+","（":"(","）":")"
-      };
-      return str.replace(/[₀-₉⁰-⁹⁺⁻−－＋（）]/g, ch => map[ch] || ch).trim().toLowerCase().replace(/\s+/g, "");
-    }
-
-    function buildCompound(cat, an, rawCatN, rawAnN) {
-      const g = gcd(rawCatN, rawAnN);
-      const cN = rawCatN / g;
-      const aN = rawAnN / g;
-      const pairKey = `${cat.id}|${an.id}`;
-      const preset = COMPOUND_DB[pairKey];
-      const reality = checkChemicalReality(cat, an, preset);
-      const solubility = reality.status !== "nonexistent" ? checkSolubility(cat, an) : null;
-
-      let rawFormula = "";
-      if (preset && preset.formula) {
-        rawFormula = preset.formula;
-      } else if (cat.id === "H+" && !an.organicFirst && /^H(\d*)(?=[A-Z]|$)(.*)$/.test(an.sym)) {
-        const m = an.sym.match(/^H(\d*)(?=[A-Z]|$)(.*)$/);
-        const anHCount = m[1] ? parseInt(m[1], 10) : 1;
-        const rest = m[2];
-        const totalH = cN + anHCount * aN;
-        rawFormula = `H${totalH > 1 ? totalH : ""}${rest}`;
-      } else {
-        const formatPart = (ion, count) => {
-          if (count === 1) return ion.sym;
-          if (ion.isComplex) return `${ion.sym}${count}`;
-          if (ion.multiWrap) return `(${ion.sym})${count}`;
-          return `${ion.sym}${count}`;
-        };
-        rawFormula = an.organicFirst
-          ? formatPart(an, aN) + formatPart(cat, cN)
-          : formatPart(cat, cN) + formatPart(an, aN);
-      }
-
-      let zhName = "";
-      if (preset && preset.name) {
-        zhName = preset.name;
-      } else if (cat.id === "H+") {
-        if (an.isAcid) zhName = an.prefix;
-        else if (an.prefix.endsWith("氫")) zhName = an.prefix.replace(/氫$/, "");
-        else zhName = `${an.prefix}氫`;
-      } else {
-        zhName = `${an.prefix}${cat.stem}`;
-      }
-
-      const iupacName = cat.iupac ? `${an.prefix}${cat.iupac}` : "";
-
-      let desc = "";
-      if (preset && preset.desc) {
-        desc = preset.desc;
-      } else if (reality.status === "nonexistent") {
-        desc = `雖然 ${cN} 個 ${cat.name} 與 ${aN} 個 ${an.name} 在數學上可達到電荷平衡，但這只是一個理論組合，無法在自然界形成此化合物。`;
-      } else {
-        const subNote = (cat.isSub || an.isSub)
-          ? "本化合物包含「亞／次」低價離子，中心原子處於較低氧化態。"
-          : "正負離子透過靜電引力形成電中性離子鍵結。";
-        desc = `由 ${cN} 個 ${cat.name}（${chargeToSup(cat.charge)}）與 ${aN} 個 ${an.name}（${chargeToSup(an.charge)}）依最簡整數比 ${cN} : ${aN} 結合而成。${subNote}`;
-      }
-
-      return {
-        dexKey: rawFormula,
-        formulaHTML: toSubHTML(rawFormula),
-        rawFormula,
-        zhName,
-        iupacName,
-        desc,
-        cN,
-        aN,
-        simplified: g > 1,
-        reality,
-        solubility
-      };
-    }
-
-    /* ============================================================
-       7. Web Audio 音效 & 粒子火花
-       ============================================================ */
     let audioCtx = null;
     function getAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1632,16 +1605,10 @@
       } catch (e) {}
     }
 
-    function playSuccessChord() {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.34, "triangle", 0.075, i * 0.06));
-    }
-    function playWarnChord() {
-      [440, 523.25, 493.88].forEach((f, i) => playTone(f, 0.22, "triangle", 0.06, i * 0.07));
-    }
-    function playInvalidTone() {
-      playTone(240, 0.16, "sawtooth", 0.06, 0);
-      playTone(185, 0.24, "sawtooth", 0.06, 0.12);
-    }
+    function playSuccessChord() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.32, "triangle", 0.075, i * 0.055)); }
+    function playConditionalChord() { [440, 554.37, 659.25].forEach((f, i) => playTone(f, 0.24, "triangle", 0.06, i * 0.06)); }
+    function playUnstableTone() { playTone(250, 0.16, "sawtooth", 0.055, 0); playTone(195, 0.22, "sawtooth", 0.055, 0.12); }
+    function playNeutralTone() { playTone(392, 0.14, "sine", 0.05, 0); playTone(392, 0.14, "sine", 0.04, 0.14); }
 
     const fxCanvas = document.getElementById("fxCanvas");
     const fxCtx = fxCanvas.getContext("2d");
@@ -1659,8 +1626,8 @@
       const cx = fxCanvas.width / 2;
       const cy = fxCanvas.height / 2;
       const colors = palette || ["#82CE30", "#1A5385", "#C15176", "#FECE30"];
-      for (let i = 0; i < 38; i++) {
-        const angle = (Math.PI * 2 * i) / 38 + Math.random() * 0.2;
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.2;
         const speed = 1.8 + Math.random() * 4.2;
         sparks.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, r: 2.5 + Math.random() * 3, alpha: 1, color: colors[i % colors.length] });
       }
@@ -1683,7 +1650,7 @@
     }
 
     /* ============================================================
-       8. 清單渲染與智慧搜尋
+       模組 9：離子列表與統一索引篩選渲染
        ============================================================ */
     const CAT_FILTERS = [
       { key: "all", label: "全部" },
@@ -1723,32 +1690,10 @@
       });
     }
 
-    function filterList(list, filterKey, query) {
-      const q = normalizeSearchText(query);
-      const qClean = q.replace(/[()^]/g, "");
+    function filterList(type, list, filterKey, query) {
       return list.filter(ion => {
-        const passFilter = filterKey === "all" ? true : filterKey === "sub" ? !!ion.isSub : ion.cat === filterKey;
-        if (!passFilter) return false;
-        if (!q) return true;
-        const chAbs = Math.abs(ion.charge);
-        const sign = ion.charge > 0 ? "+" : "-";
-        const fullForms = [
-          `${ion.sym}${chAbs}${sign}`,
-          `${ion.sym}${sign}${chAbs}`,
-          `${ion.sym}(${chAbs}${sign})`,
-          `${ion.sym}(${sign}${chAbs})`,
-          chAbs === 1 ? `${ion.sym}${sign}` : "",
-          chAbs === 1 ? `${ion.sym}(${sign})` : ""
-        ].join(" ").toLowerCase();
-        return (
-          ion.name.toLowerCase().includes(q) ||
-          ion.sym.toLowerCase().includes(q) ||
-          (ion.prefix && ion.prefix.toLowerCase().includes(q)) ||
-          (ion.iupac && ion.iupac.toLowerCase().includes(q)) ||
-          (ion.pair && normalizeSearchText(ion.pair).includes(qClean)) ||
-          fullForms.includes(q) ||
-          fullForms.replace(/[()]/g, "").includes(qClean)
-        );
+        const passCat = filterKey === "all" ? true : filterKey === "sub" ? !!ion.isSub : ion.cat === filterKey;
+        return passCat && IonSearchIndex.match(type, ion, query);
       });
     }
 
@@ -1769,15 +1714,15 @@
     }
 
     function renderIonLists() {
-      const cats = filterList(CATIONS, state.catFilter, state.catQuery);
-      const ans = filterList(ANIONS, state.anFilter, state.anQuery);
+      const cats = filterList("cation", CATIONS, state.catFilter, state.catQuery);
+      const ans = filterList("anion", ANIONS, state.anFilter, state.anQuery);
       document.getElementById("catTotalCount").textContent = `${cats.length} / ${CATIONS.length} 種`;
       document.getElementById("anTotalCount").textContent = `${ans.length} / ${ANIONS.length} 種`;
 
       document.getElementById("catList").innerHTML = cats.map(i => createIonCardHTML(i, "cation")).join("") ||
-        `<div style="grid-column:1/-1;color:var(--text-sub);text-align:center;padding:18px;font-size:0.84rem;">找不到符合的正離子（試著切換分類為「全部」）</div>`;
+        `<div style="grid-column:1/-1;color:var(--text-sub);text-align:center;padding:18px;font-size:0.84rem;">找不到符合的正離子（試著將分類切回「全部」）</div>`;
       document.getElementById("anList").innerHTML = ans.map(i => createIonCardHTML(i, "anion")).join("") ||
-        `<div style="grid-column:1/-1;color:var(--text-sub);text-align:center;padding:18px;font-size:0.84rem;">找不到符合的負離子（試著切換分類為「全部」）</div>`;
+        `<div style="grid-column:1/-1;color:var(--text-sub);text-align:center;padding:18px;font-size:0.84rem;">找不到符合的負離子（試著將分類切回「全部」）</div>`;
 
       document.querySelectorAll(".ion-card").forEach(card => {
         card.onclick = () => addIon(card.dataset.type, card.dataset.id);
@@ -1804,6 +1749,9 @@
       evaluateChamber();
     }
 
+    /* ============================================================
+       模組 10：反應艙評定、二次驗證顯示與唯一鍵圖鑑寫入
+       ============================================================ */
     function evaluateChamber() {
       const wrap = document.getElementById("particlesWrap");
       const emptyEl = document.getElementById("chamberEmpty");
@@ -1815,7 +1763,7 @@
       emptyEl.style.display = state.chamber.length === 0 ? "block" : "none";
       wrap.innerHTML = state.chamber.map(item => `
         <div class="ion-orb ${item.type}" data-uid="${item.uid}" title="點擊移除 ${item.ion.name}">
-          <div class="orb-sym">${toSubHTML(item.ion.sym)}</div>
+          <div class="orb-sym">${FormulaParser.toHTML(item.ion.sym)}</div>
           <div class="orb-ch">${chargeToSup(item.ion.charge)}</div>
         </div>
       `).join("");
@@ -1834,27 +1782,27 @@
       document.getElementById("negChargeDisplay").textContent = `${neg}`;
       beam.style.transform = `rotate(${Math.max(-18, Math.min(18, -net * 3.5))}deg)`;
 
-      chamberEl.classList.remove("bonded-sol-high", "bonded-sol-mid", "bonded-sol-low", "bonded-invalid");
-      resultCard.classList.remove("sol-high", "sol-mid", "sol-low", "invalid");
+      chamberEl.className = "chamber";
+      resultCard.className = "result-card";
 
       if (state.chamber.length === 0) {
         netEl.className = "net-status";
         netEl.textContent = "尚未加入離子";
-        resultCard.innerHTML = `<div class="result-desc" style="color:var(--text-sub);">請由左側加入正離子、右側加入負離子，讓天平恢復水平（淨電荷 = 0）。</div>`;
+        resultCard.innerHTML = `<div class="result-desc" style="color:var(--text-sub);">請加入左側正離子與右側負離子，達成電中性後將自動執行「化學資料庫二次驗證」。</div>`;
         return;
       }
 
       if (catMap.size === 0 || anMap.size === 0) {
         netEl.className = "net-status unbalanced";
         netEl.textContent = `淨電荷：${net > 0 ? "+" : ""}${net}`;
-        resultCard.innerHTML = `<div class="result-desc">目前只有單一極性離子，請再加入<strong>${catMap.size === 0 ? "左側正離子" : "右側負離子"}</strong>進行中和！</div>`;
+        resultCard.innerHTML = `<div class="result-desc">目前只有單一極性離子，請再加入<strong>${catMap.size === 0 ? "左側正離子" : "右側負離子"}</strong>進行電荷中和。</div>`;
         return;
       }
 
       if (catMap.size > 1 || anMap.size > 1) {
-        netEl.className = net === 0 ? "net-status balanced" : "net-status unbalanced";
-        netEl.textContent = net === 0 ? "電中性（複鹽混合）" : `淨電荷：${net > 0 ? "+" : ""}${net}`;
-        resultCard.innerHTML = `<div class="result-desc">反應艙中同時有超過 1 種正離子或負離子（屬於<strong>複鹽混合系統</strong>）。若要檢驗標準二元化合物與溶解度，請保留單一正離子與單一負離子種類。</div>`;
+        netEl.className = net === 0 ? "net-status insufficient" : "net-status unbalanced";
+        netEl.textContent = net === 0 ? "電中性（多離子混合）" : `淨電荷：${net > 0 ? "+" : ""}${net}`;
+        resultCard.innerHTML = `<div class="result-desc">目前反應艙含有多種正離子或多種負離子（複鹽／混合系統）。請保留單一正離子與單一負離子，以進行標準二元化合物的資料庫二次驗證。</div>`;
         return;
       }
 
@@ -1862,57 +1810,68 @@
         netEl.className = "net-status unbalanced";
         netEl.textContent = `未平衡（淨電荷 ${net > 0 ? "+" : ""}${net}）`;
         const advice = net > 0
-          ? `正電荷多出 <strong>+${net}</strong>，請再加入右側負離子（或點「⚖️ 一鍵配平」）。`
-          : `負電荷多出 <strong>${net}</strong>，請再加入左側正離子（或點「⚖️ 一鍵配平」）。`;
+          ? `正電荷多出 <strong>+${net}</strong>，請繼續加入負離子或點擊「⚖️ 一鍵配平 (GCD)」。`
+          : `負電荷多出 <strong>${net}</strong>，請繼續加入正離子或點擊「⚖️ 一鍵配平 (GCD)」。`;
         resultCard.innerHTML = `<div class="result-desc">${advice}</div>`;
         return;
       }
 
+      // ===== 電荷平衡達成 -> 獨立化學式解析 + 資料庫二次驗證 =====
       const [catId, rawCatN] = [...catMap.entries()][0];
       const [anId, rawAnN] = [...anMap.entries()][0];
       const cat = findIon("cation", catId);
       const an = findIon("anion", anId);
-      const comp = buildCompound(cat, an, rawCatN, rawAnN);
-      const status = comp.reality.status;
-      const sol = comp.solubility;
+      const comp = verifyCompound(cat, an, rawCatN, rawAnN);
 
-      if (status === "nonexistent") {
-        chamberEl.classList.add("bonded-invalid");
-        resultCard.classList.add("invalid");
-        netEl.className = "net-status invalid";
-        netEl.textContent = "❌ 電中性僅為理論，自然界不存在";
-        playInvalidTone();
+      if (comp.existence === "confirmed") {
+        chamberEl.classList.add("tight", comp.solLevel === "reacts" ? "bonded-reacts" : `bonded-sol-${comp.solLevel}`);
+        resultCard.classList.add(comp.solLevel === "reacts" ? "sol-reacts" : `sol-${comp.solLevel}`);
+        netEl.className = "net-status confirmed";
+        netEl.textContent = `✅ 二次驗證通過｜${comp.solMeta.short}`;
+        playSuccessChord();
+        burstSparks([comp.solMeta.color, "#1A5385", "#C15176"]);
+      } else if (comp.existence === "conditional") {
+        chamberEl.classList.add("tight", "bonded-conditional");
+        resultCard.classList.add("ex-conditional");
+        netEl.className = "net-status conditional";
+        netEl.textContent = "🔬 條件下存在（須符合特定環境）";
+        playConditionalChord();
+        burstSparks(["#4f46e5", comp.solMeta.color, "#1A5385"]);
+      } else if (comp.existence === "unstable_aq") {
+        chamberEl.classList.add("bonded-unstable");
+        resultCard.classList.add("ex-unstable");
+        netEl.className = "net-status unstable";
+        netEl.textContent = "⚡ 水溶液中不穩定（會發生反應）";
+        playUnstableTone();
       } else {
-        chamberEl.classList.add(`bonded-sol-${sol.level}`);
-        resultCard.classList.add(`sol-${sol.level}`);
-        if (status === "stable") {
-          netEl.className = "net-status balanced";
-          netEl.textContent = `✨ 鍵結成功｜${sol.shortLabel}`;
-          playSuccessChord();
-        } else {
-          netEl.className = "net-status unbalanced";
-          netEl.textContent = `⚠️ 物質不穩定｜${sol.shortLabel}`;
-          playWarnChord();
-        }
-        burstSparks([sol.color, "#1A5385", "#C15176", sol.color]);
+        chamberEl.classList.add("bonded-insufficient");
+        resultCard.classList.add("ex-insufficient");
+        netEl.className = "net-status insufficient";
+        netEl.textContent = "⚪ 電中性達成｜資料庫資料不足";
+        playNeutralTone();
       }
 
-      if (status !== "nonexistent" && !state.dex[comp.dexKey]) {
-        state.dex[comp.dexKey] = {
-          catId, anId,
+      // 圖鑑寫入：以 canonicalFormula 為唯一鍵，僅收錄已確認存在／條件下存在
+      if ((comp.existence === "confirmed" || comp.existence === "conditional") && !state.dex[comp.canonical]) {
+        state.dex[comp.canonical] = {
+          canonical: comp.canonical,
+          catId,
+          anId,
           formulaHTML: comp.formulaHTML,
           zhName: comp.zhName,
           iupacName: comp.iupacName,
-          unstable: status === "unstable",
-          solLevel: sol.level
+          existence: comp.existence,
+          solLevel: comp.solLevel,
+          solValue: comp.solValue
         };
-        localStorage.setItem("ion_lab_dex_v3", JSON.stringify(state.dex));
+        localStorage.setItem("ion_lab_dex_v4", JSON.stringify(state.dex));
         updateDexCount();
       }
 
+      // 挑戰模式判定（以標準化化學式 canonical 比對）
       let challengeNotice = "";
       if (state.mode === "challenge" && state.currentChallenge) {
-        if (state.currentChallenge.cat === catId && state.currentChallenge.an === anId) {
+        if (state.currentChallenge.canonical === comp.canonical) {
           state.score += 100;
           state.streak += 1;
           document.getElementById("scoreVal").textContent = state.score;
@@ -1924,55 +1883,76 @@
         }
       }
 
-      const solBadgeHTML = sol
-        ? `<span class="sol-pill ${sol.level}">${sol.label}・${sol.rangeHTML}</span>`
-        : "";
-      const solDetailHTML = sol
-        ? `<div class="sol-box ${sol.level}"><strong>溶解度說明：</strong>${sol.note}</div>`
-        : "";
-      const reasonBlock = comp.reality.reason
-        ? `<div class="reality-note"><strong>化學實況：</strong>${comp.reality.reason}</div>`
-        : "";
-      const notSavedNote = status === "nonexistent"
-        ? `<span style="color:#be123c;font-weight:600;">・未收錄至真實圖鑑</span>`
-        : "";
+      // 溶解度與存在性細節區塊
+      const solPillHTML = comp.existence === "confirmed" || comp.existence === "conditional"
+        ? `<span class="sol-pill ${comp.solLevel}">${comp.solMeta.label}${comp.solLevel === "high" || comp.solLevel === "mid" || comp.solLevel === "low" ? `・${comp.solMeta.rangeHTML}` : ""}</span>`
+        : `<span class="sol-pill na">${comp.solMeta.label}</span>`;
+
+      let detailBoxHTML = "";
+      if (comp.existence === "confirmed") {
+        detailBoxHTML = `<div class="info-box ${comp.solLevel}"><strong>個別實測溶解度：</strong>${comp.solValue}${comp.solNote ? `<br />${comp.solNote}` : ""}</div>`;
+      } else if (comp.existence === "conditional") {
+        detailBoxHTML = `
+          <div class="info-box conditional"><strong>存在條件：</strong>${comp.conditionNote}</div>
+          <div class="info-box ${comp.solLevel}"><strong>個別溶解度／水相行為：</strong>${comp.solValue}${comp.solNote ? `（${comp.solNote}）` : ""}</div>
+        `;
+      } else if (comp.existence === "unstable_aq") {
+        detailBoxHTML = `<div class="info-box unstable_aq"><strong>水溶液中不穩定原因：</strong>${comp.unstableReason}</div>`;
+      } else {
+        detailBoxHTML = `<div class="info-box insufficient"><strong>二次驗證狀態：</strong>資料庫尚未收錄 <strong>${comp.formulaHTML}</strong> 的可靠實驗或晶體結構資料，因此無法判定存在性或溶解度（不直接視為不存在，也不以通則臆測）。</div>`;
+      }
+
+      const dexStatusNote = (comp.existence === "confirmed" || comp.existence === "conditional")
+        ? `<span>唯一鍵：<code>${comp.canonical}</code>（已收錄圖鑑）</span>`
+        : `<span style="color:#64748b;">未收錄至已驗證圖鑑</span>`;
 
       resultCard.innerHTML = `
         ${challengeNotice}
+        <div class="verify-steps">
+          <span class="step-chip">1. 電荷配平 ${comp.cN}:${comp.aN} (LCM=${comp.ratioMeta.lcmVal})</span>
+          <span>→</span>
+          <span class="step-chip">2. 化學式解析：${comp.canonical}</span>
+          <span>→</span>
+          <span class="step-chip">3. 資料庫二次驗證：${comp.verifiedInDb ? "已命中實證紀錄" : "無紀錄"}</span>
+        </div>
         <div class="status-row">
-          <span class="status-pill ${status}">${comp.reality.badge}</span>
-          ${solBadgeHTML}
-          ${comp.iupacName && status !== "nonexistent" ? `<span class="iupac-tag">IUPAC：${comp.iupacName}</span>` : ""}
+          <span class="ex-pill ${comp.existence}">${comp.exMeta.badge}</span>
+          ${solPillHTML}
+          ${comp.iupacName && comp.existence !== "unstable_aq" ? `<span class="iupac-tag">IUPAC：${comp.iupacName}</span>` : ""}
         </div>
         <div class="result-top">
           <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;">
             <span class="formula-big">${comp.formulaHTML}</span>
-            <span class="compound-name">${status === "nonexistent" ? `理論命名：${comp.zhName}` : comp.zhName}</span>
+            <span class="compound-name">${comp.existence === "insufficient" ? `推導命名：${comp.zhName}` : comp.zhName}</span>
           </div>
         </div>
-        ${solDetailHTML}
-        ${reasonBlock}
+        ${detailBoxHTML}
         <div class="result-desc">${comp.desc}</div>
         <div class="result-meta">
           <span>陽離子：${cat.name} (${ionSymbolHTML(cat)})</span>
           <span>陰離子：${an.name} (${ionSymbolHTML(an)})</span>
-          <span>最簡比例：${comp.cN} : ${comp.aN}${comp.simplified ? `（已由 ${rawCatN}:${rawAnN} 化簡）` : ""}</span>
-          ${notSavedNote}
+          <span>最簡整數比：${comp.cN} : ${comp.aN}${comp.simplified ? `（已由 ${comp.rawCatN}:${comp.rawAnN} 依 GCD 化簡）` : ""}</span>
+          ${comp.parserNote ? `<span>解析器：${comp.parserNote}</span>` : ""}
+          ${dexStatusNote}
         </div>
       `;
     }
 
+    // 一鍵配平（GCD / 最簡整數比）
     document.getElementById("btnAutoBalance").onclick = () => {
       const cats = [...new Set(state.chamber.filter(x => x.type === "cation").map(x => x.ion.id))];
       const ans = [...new Set(state.chamber.filter(x => x.type === "anion").map(x => x.ion.id))];
-      if (cats.length !== 1 || ans.length !== 1) { playTone(210, 0.16, "sawtooth", 0.06); return; }
+      if (cats.length !== 1 || ans.length !== 1) {
+        playTone(210, 0.16, "sawtooth", 0.06);
+        document.getElementById("resultCard").innerHTML = `<div class="result-desc">請先在反應艙放入<strong>恰好 1 種正離子與 1 種負離子</strong>，再點擊「⚖️ 一鍵配平 (GCD)」即可依最大公因數自動配出最簡整數比。</div>`;
+        return;
+      }
       const cat = findIon("cation", cats[0]);
       const an = findIon("anion", ans[0]);
-      const aAbs = Math.abs(an.charge);
-      const g = gcd(cat.charge, aAbs);
+      const { cN, aN } = balanceSimplestRatio(cat, an);
       state.chamber = [];
-      for (let i = 0; i < aAbs / g; i++) state.chamber.push({ uid: uidSeq++, type: "cation", ion: cat });
-      for (let i = 0; i < cat.charge / g; i++) state.chamber.push({ uid: uidSeq++, type: "anion", ion: an });
+      for (let i = 0; i < cN; i++) state.chamber.push({ uid: uidSeq++, type: "cation", ion: cat });
+      for (let i = 0; i < aN; i++) state.chamber.push({ uid: uidSeq++, type: "anion", ion: an });
       evaluateChamber();
     };
 
@@ -1995,17 +1975,21 @@
     };
 
     /* ============================================================
-       9. 挑戰模式、圖鑑（含溶解度篩選）與彈窗
+       模組 11：挑戰模式（由已驗證題庫出題）與圖鑑（以 canonical 去重）
        ============================================================ */
     function nextChallenge() {
-      const pool = CHALLENGES[state.tier];
-      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const pool = VERIFIED_CHALLENGES[state.tier] || [];
+      if (!pool.length) return;
+      // 盡量避免連續抽到同一題
+      let pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && state.currentChallenge && pick.canonical === state.currentChallenge.canonical) {
+        pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+      }
       state.currentChallenge = pick;
-      const cat = findIon("cation", pick.cat);
-      const an = findIon("anion", pick.an);
-      const g = gcd(cat.charge, Math.abs(an.charge));
-      const preview = buildCompound(cat, an, Math.abs(an.charge) / g, cat.charge / g);
-      document.getElementById("challengeTarget").textContent = `目標：${preview.zhName}${preview.iupacName ? `（${preview.iupacName}）` : ""}`;
+      const cat = findIon("cation", pick.catId);
+      const an = findIon("anion", pick.anId);
+      const iupac = cat && cat.iupac ? `（${an.prefix}${cat.iupac}）` : "";
+      document.getElementById("challengeTarget").textContent = `目標：${pick.zhName}${iupac}`;
       document.getElementById("challengeHint").textContent = `提示：${pick.hint}`;
       state.chamber = [];
       evaluateChamber();
@@ -2048,10 +2032,12 @@
     function renderDexFilters() {
       const wrap = document.getElementById("dexSolFilters");
       const opts = [
-        { key: "all", label: "全部溶解度", cls: "active-cat" },
+        { key: "all", label: "全部已驗證", cls: "active-cat" },
         { key: "high", label: "可溶 (> 0.1 M)", cls: "active-sol-high" },
         { key: "mid", label: "微溶 (10⁻⁴ ~ 10⁻¹ M)", cls: "active-sol-mid" },
-        { key: "low", label: "難溶 / 不溶 (< 10⁻⁴ M)", cls: "active-sol-low" }
+        { key: "low", label: "難溶 / 不溶 (< 10⁻⁴ M)", cls: "active-sol-low" },
+        { key: "reacts", label: "遇水反應", cls: "active-cat" },
+        { key: "conditional", label: "🔬 條件下存在", cls: "active-an" }
       ];
       wrap.innerHTML = opts.map(o =>
         `<button class="pill ${state.dexSolFilter === o.key ? o.cls : ""}" data-dsf="${o.key}">${o.label}</button>`
@@ -2063,28 +2049,25 @@
 
     function renderDex() {
       renderDexFilters();
-      const entries = Object.values(state.dex).map(item => {
-        let level = item.solLevel;
-        if (!level) {
-          const cObj = findIon("cation", item.catId);
-          const aObj = findIon("anion", item.anId);
-          level = (cObj && aObj) ? checkSolubility(cObj, aObj).level : "high";
-        }
-        return { ...item, solLevel: level };
-      }).filter(item => state.dexSolFilter === "all" || item.solLevel === state.dexSolFilter);
+      const entries = Object.values(state.dex).filter(item => {
+        if (state.dexSolFilter === "all") return true;
+        if (state.dexSolFilter === "conditional") return item.existence === "conditional";
+        return item.solLevel === state.dexSolFilter;
+      });
 
       document.getElementById("dexEmpty").style.display = entries.length ? "none" : "block";
       const grid = document.getElementById("dexGrid");
       grid.innerHTML = entries.map(item => {
-        const meta = SOL_META[item.solLevel];
+        const meta = SOL_META[item.solLevel] || SOL_META.na;
+        const exBadge = item.existence === "conditional" ? `<span style="font-size:0.68rem;color:#4f46e5;font-weight:700;">🔬 條件存在</span>` : "";
         return `
           <div class="dex-item sol-${item.solLevel}" data-cat="${item.catId}" data-an="${item.anId}">
             <div class="dex-top">
-              <div class="dex-formula">${item.formulaHTML} ${item.unstable ? `<span style="font-size:0.75rem;color:#d97706;">⚠️</span>` : ""}</div>
-              <span class="sol-pill ${item.solLevel}" style="font-size:0.68rem;padding:1px 7px;">${meta.shortLabel}</span>
+              <div class="dex-formula">${item.formulaHTML}</div>
+              <span class="sol-pill ${item.solLevel}" style="font-size:0.68rem;padding:1px 7px;">${meta.short}</span>
             </div>
-            <div class="dex-name">${item.zhName}</div>
-            ${item.iupacName ? `<div class="dex-iupac">IUPAC：${item.iupacName}</div>` : ""}
+            <div class="dex-name">${item.zhName} ${exBadge}</div>
+            <div class="dex-sub">${item.solValue || ""}</div>
           </div>
         `;
       }).join("");
@@ -2093,10 +2076,10 @@
           const cat = findIon("cation", card.dataset.cat);
           const an = findIon("anion", card.dataset.an);
           if (!cat || !an) return;
-          const g = gcd(cat.charge, Math.abs(an.charge));
+          const { cN, aN } = balanceSimplestRatio(cat, an);
           state.chamber = [];
-          for (let i = 0; i < Math.abs(an.charge) / g; i++) state.chamber.push({ uid: uidSeq++, type: "cation", ion: cat });
-          for (let i = 0; i < cat.charge / g; i++) state.chamber.push({ uid: uidSeq++, type: "anion", ion: an });
+          for (let i = 0; i < cN; i++) state.chamber.push({ uid: uidSeq++, type: "cation", ion: cat });
+          for (let i = 0; i < aN; i++) state.chamber.push({ uid: uidSeq++, type: "anion", ion: an });
           document.getElementById("dexModal").classList.remove("open");
           evaluateChamber();
         };
@@ -2107,7 +2090,7 @@
     document.getElementById("btnDex").onclick = () => { renderDex(); document.getElementById("dexModal").classList.add("open"); };
     document.getElementById("btnResetDex").onclick = () => {
       state.dex = {};
-      localStorage.removeItem("ion_lab_dex_v3");
+      localStorage.removeItem("ion_lab_dex_v4");
       updateDexCount();
       renderDex();
     };
@@ -2126,6 +2109,9 @@
     document.getElementById("catSearch").oninput = (e) => { state.catQuery = e.target.value; renderIonLists(); };
     document.getElementById("anSearch").oninput = (e) => { state.anQuery = e.target.value; renderIonLists(); };
 
+    // 系統啟動初始化：建立統一搜尋索引 + 驗證挑戰題庫 + 渲染畫面
+    IonSearchIndex.init(CATIONS, ANIONS);
+    VERIFIED_CHALLENGES = buildVerifiedChallenges();
     renderFilters();
     renderIonLists();
     updateDexCount();
